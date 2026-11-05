@@ -133,6 +133,15 @@ canvas.icon{background:var(--panel);border-radius:4px;image-rendering:pixelated;
 .days{display:inline-flex;gap:3px}
 .days button{padding:3px 0;width:30px;font-size:13px}
 .days button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+/* Tafel: what is rarely changed, folded away */
+.setup{margin-bottom:14px}
+.setup>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-weight:600}
+.setup>summary::-webkit-details-marker{display:none}
+.setup>summary::after{content:' ▾';color:var(--muted)}
+.setup[open]>summary{margin-bottom:14px}
+.setup[open]>summary::after{content:' ▴'}
+.setup>summary span{flex:1}
+.setup>summary small{display:block;font-weight:400;color:var(--muted);font-size:13px}
 /* Zeitplan */
 .tl{position:relative;height:30px;border-radius:6px;border:1px solid var(--line);overflow:hidden}
 .tl span{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:12px;overflow:hidden;white-space:nowrap}
@@ -207,6 +216,14 @@ canvas.board{display:block;width:100%;aspect-ratio:3/1;background:var(--panel);b
 .kadd .kn{flex:2}.kadd .ks{flex:3}
 .kempty{color:var(--muted);font-size:14px;padding:8px 0}
 .undo{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px}
+#kaColors .field{padding:3px 0;flex-wrap:nowrap}
+#kaColors .flabel{width:96px}
+#kaColors .fctl{min-width:0}
+.cdot{display:inline-flex;align-items:center;gap:8px}
+.cdot i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}
+.cdot .chev2{color:var(--muted)}
+.cpick{padding:4px 0 10px 106px}
+@media (max-width:560px){.cpick{padding-left:0}}
 #kaNext{display:block;width:100%;padding:14px 12px;font-size:18px;line-height:1.3}
 #kaNext small{display:block;font-size:14px;font-weight:400;opacity:.9}
 @media (max-width:560px){.ka .ks{order:1;flex-basis:100%;margin-left:28px}}
@@ -214,7 +231,7 @@ canvas.board{display:block;width:100%;aspect-ratio:3/1;background:var(--panel);b
 @media (pointer:coarse){
   button,.tabs a,.extra button{min-height:44px}
   button{min-width:44px}
-  .sw,.pal .sw{min-height:0}
+  .sw,.pal .sw{min-height:0;min-width:0}
   .days button{width:40px;min-height:40px}
   .chev{width:44px}
   input[type=checkbox]{width:22px;height:22px}
@@ -302,26 +319,17 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 </section>
 
 <section>
+<h2>Fußball</h2>
+<div class="hint" style="margin-bottom:6px">St.-Pauli- und HSV-Ticker, Tor-Animationen.</div>
+<a class="more" href="#fussball">Fußball einstellen ›</a>
+</section>
+
+<details class="setup" id="setupMore"><summary><span>Mehr einstellen<small>Abfahrts-Animation, Icons</small></span></summary>
+<section>
 <h2>Abfahrts-Animation</h2>
 <div class="hint">Wie oft eine abfahrende Bahn bzw. ein Bus aus der Zeile fährt. 1 = jedes Mal, 0 = nie. Gilt nach „Änderungen speichern“.</div>
 <div class="row"><label>Bahn: jede <input type="number" min="0" max="100" id="animChance">. Abfahrt</label>
 <label>Bus: jede <input type="number" min="0" max="100" id="animChanceBus">. Abfahrt</label></div>
-</section>
-
-<section>
-<h2>Fußball</h2>
-<div class="hint">Die Spiele findet die Tafel selbst (Daten: ESPN). Spielen beide gleichzeitig, teilen sie sich die Abfragen.</div>
-<h3>St.-Pauli-Ticker</h3>
-<div class="hint">Während eines Spiels von St. Pauli zeigt die 4. Zeile den Spielstand, ab und zu läuft das letzte Tor durch. Promos und Störmeldungen pausieren so lange. Danach kommt der Endstand noch ein paar Stunden als Promo.</div>
-<div class="row"><label><input type="checkbox" id="matchOn">Ticker an</label>
-<label><input type="checkbox" id="goalAnim">bei einem Tor „TOOOR!“ über die ganze Tafel</label></div>
-<div class="note" id="matchInfo" hidden></div>
-<div class="row"><button id="goalTest">⚽ Tor testen</button><span class="hint" style="margin:0">zeigt die Animation einmal auf der Tafel (nicht im Event)</span></div>
-<h3>HSV-Ticker</h3>
-<div class="hint">Kein Spielstand: nur wenn der HSV ein Tor kassiert, zeigt die ganze Tafel die Raute und „Die Raute kassiert!“ mit Feuerwerk.</div>
-<div class="row"><label><input type="checkbox" id="hsvOn">Ticker an</label></div>
-<div class="note" id="hsvInfo" hidden></div>
-<div class="row"><button id="hsvTest">🔷 Gegentor testen</button><span class="hint" style="margin:0">zeigt die Animation einmal auf der Tafel (nicht im Event)</span></div>
 </section>
 
 <section>
@@ -336,6 +344,28 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 </div>
 <button class="add" id="addIcon">+ Eigenes Icon</button>
 </section>
+</details>
+</div>
+
+<div class="tab" id="t-fussball" hidden>
+<div class="sub"><a href="#tafel">‹ Tafel</a><b>Fußball</b></div>
+<div class="hint">Die Spiele findet die Tafel selbst (Daten: ESPN). Spielen beide gleichzeitig, teilen sie sich die Abfragen.</div>
+<section>
+<h2>St.-Pauli-Ticker</h2>
+<div class="hint">Während eines Spiels von St. Pauli zeigt die 4. Zeile den Spielstand, ab und zu läuft das letzte Tor durch. Promos und Störmeldungen pausieren so lange. Danach kommt der Endstand noch ein paar Stunden als Promo.</div>
+<div class="row"><label><input type="checkbox" id="matchOn">Ticker an</label>
+<label><input type="checkbox" id="goalAnim">bei einem Tor „TOOOR!“ über die ganze Tafel</label></div>
+<div class="note" id="matchInfo" hidden></div>
+<div class="row"><button id="goalTest">⚽ Tor testen</button><span class="hint" style="margin:0">zeigt die Animation einmal auf der Tafel (nicht im Event)</span></div>
+</section>
+<section>
+<h2>HSV-Ticker</h2>
+<div class="hint">Kein Spielstand: nur wenn der HSV ein Tor kassiert, zeigt die ganze Tafel die Raute und „Die Raute kassiert!“ mit Feuerwerk.</div>
+<div class="row"><label><input type="checkbox" id="hsvOn">Ticker an</label></div>
+<div class="note" id="hsvInfo" hidden></div>
+<div class="row"><button id="hsvTest">🔷 Gegentor testen</button><span class="hint" style="margin:0">zeigt die Animation einmal auf der Tafel (nicht im Event)</span></div>
+</section>
+
 </div>
 
 <div class="tab" id="t-rausschmeisser" hidden>
@@ -844,7 +874,7 @@ function newIcon(){
 }
 
 function edit(i){
-  editing=i;$('editBox').hidden=false;$('editName').value=i.name;
+  editing=i;$('setupMore').open=true;$('editBox').hidden=false;$('editName').value=i.name;
   const ed=$('editor');ed.replaceChildren();
   let paint=null;
   for(let y=0;y<IH;y++)for(let x=0;x<IW;x++){
@@ -924,6 +954,7 @@ function markTabs(){
   }
   document.querySelector('#mEvent .more').classList.toggle('dirty',EV.dirty());
   for(const t in PAGE_KEYS)document.querySelector(`a.more[href="#${t}"]`).classList.toggle('dirty',changed(PAGE_KEYS[t]));
+  document.querySelector('a.more[href="#fussball"]').classList.toggle('dirty',changed(['matchOn','goalAnim','hsvOn']));
 }
 for(const ev of ['input','change','click'])document.addEventListener(ev,updateSave);
 const content=s=>JSON.stringify({...s,rev:''});
@@ -1971,11 +2002,22 @@ function render(){
   $('kaAddBtn').disabled=full;
   $('kaName').placeholder=full?`Liste voll (${max})`:'Name';
   if(document.activeElement!==$('kaTitle'))$('kaTitle').value=K.title;
-  const colors=$('kaColors');
-  if(!colors.contains(document.activeElement))colors.replaceChildren(
-    field('Farbe',EV.swatches(EV.COLORS,K.titleColor,(c,typing)=>setColor(k=>k.titleColor=c,typing))),
-    ...K.colors.map((c,i)=>field('Zeile '+(i+1),EV.swatches(EV.COLORS,c,(c,typing)=>setColor(k=>k.colors[i]=c,typing)))));
+  // not while the colour picker is moved, it would close
+  if(document.activeElement?.type!=='color'||!$('kaColors').contains(document.activeElement))renderColors();
   if(key){const b=document.querySelector(`#kaList [data-key="${key}"]`);if(b){b.focus();try{b.setSelectionRange(...sel)}catch(e){}}}
+}
+// the colours of the heading and the rows: a dot each, the swatches of one at a time
+let colorOpen=-1;
+function renderColors(){
+  const rows=[['Farbe',K.titleColor,f=>k=>k.titleColor=f],...K.colors.map((c,i)=>['Zeile '+(i+1),c,f=>k=>k.colors[i]=f])];
+  $('kaColors').replaceChildren(...rows.map(([name,c,setter],i)=>{
+    const open=colorOpen===i,known=EV.COLORS.find(([x])=>x===c);
+    const dot=el('button',{type:'button',className:'cdot',ariaExpanded:String(open),ariaLabel:(i?name:'Überschrift')+': Farbe '+(known?known[1]:c)+(open?', zuklappen':', ändern'),
+      onclick:()=>{colorOpen=open?-1:i;renderColors();$('kaColors').querySelectorAll('.cdot')[i].focus()}},
+      el('i',{style:'background:'+c}),known?known[1]:'eigene',el('span',{className:'chev2',textContent:open?'▴':'▾'}));
+    return el('div',{},field(name,dot),open?el('div',{className:'cpick'},
+      EV.swatches(EV.COLORS,c,(v,typing)=>setColor(setter(v),typing))):'');
+  }));
 }
 // the colour picker reports while it is moved: saved once it rests
 let colorTimer=0;
@@ -2045,7 +2087,7 @@ return {
 
 // ---- tabs: the one in the address (#zeitplan), without one "Jetzt" ----
 // pages without a tab of their own and the tab they belong to
-const PARENT={event:'jetzt',karaoke:'jetzt',rausschmeisser:'jetzt',letzterunde:'jetzt',mexikaner:'jetzt'};
+const PARENT={fussball:'tafel',event:'jetzt',karaoke:'jetzt',rausschmeisser:'jetzt',letzterunde:'jetzt',mexikaner:'jetzt'};
 let tab='';
 function showTab(){
   const want=location.hash.slice(1),t=want&&$('t-'+want)?want:'jetzt';
