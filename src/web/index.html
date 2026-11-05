@@ -136,7 +136,7 @@ canvas.icon{background:var(--panel);border-radius:4px;image-rendering:pixelated;
 .lbl{width:60px}
 .night{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 .night:first-child{border-top:0}
-.night label{width:86px}
+.night label{min-width:86px;white-space:nowrap}
 .night input[type=checkbox]{flex:none}
 .night .grp{flex-wrap:wrap}
 .night.today label{font-weight:600}
@@ -207,7 +207,7 @@ canvas.board{display:block;width:100%;aspect-ratio:3/1;background:var(--panel);b
 /* Technik */
 #log{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;margin:0 0 8px;max-height:60vh;overflow:auto;font:12px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all}
 /* narrow: times and ⏸ ✕ on top, the slider below at full width */
-@media (max-width:560px){#dim .row>button:first-of-type{margin-left:auto}#dim .row>input[type=range],#dim .val{order:1}#dim .pnote{order:2}.badge{margin-left:0}.night label{width:74px}.pbody{padding-left:0}.flabel{width:100%}.tabs a{padding:8px 6px}}
+@media (max-width:560px){#dim .row>button:first-of-type{margin-left:auto}#dim .row>input[type=range],#dim .val{order:1}#dim .pnote{order:2}.badge{margin-left:0}.night label{min-width:74px}.pbody{padding-left:0}.flabel{width:100%}.tabs a{padding:8px 6px}}
 /* the save bar of the open tab: the settings, or on "Event" the event */
 footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px}
 .bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center}
@@ -455,7 +455,8 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <div class="tab" id="t-technik" hidden>
 <section>
 <h2>WLAN</h2>
-<div class="hint">Verbunden mit <b id="ssidNow">?</b>. Nach dem Speichern startet die Tafel neu. Klappt die Verbindung nicht (z. B. Tippfehler), nimmt sie nach etwa einer Minute wieder das bisherige WLAN.</div>
+<div class="hint">Verbunden mit <b id="ssidNow">?</b>, Empfang <span id="signal">?</span>.</div>
+<div class="hint">Nach dem Speichern startet die Tafel neu. Klappt die Verbindung nicht (z. B. Tippfehler), nimmt sie nach etwa einer Minute wieder das bisherige WLAN.</div>
 <div class="row"><input type="text" id="ssid" maxlength="32" placeholder="WLAN-Name" autocomplete="off" autocapitalize="off">
 <input type="text" id="pass" maxlength="63" placeholder="Passwort" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button id="wifiSave">WLAN speichern</button></div>
@@ -467,7 +468,7 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <pre id="log" hidden></pre>
 <button id="logToggle">Anzeigen</button>
 <h3>Neustart</h3>
-<div class="hint">Startet die Tafel neu, die Seite lädt danach von selbst neu.</div>
+<div class="hint"><span id="fwInfo"></span> Startet die Tafel neu, die Seite lädt danach von selbst neu.</div>
 <button id="restart">Neu starten</button> <span id="restartMsg" class="hint"></span>
 </section>
 </div>
@@ -615,7 +616,7 @@ function renderOff(){
       :el('span',{className:'muted',textContent:'Panel bleibt an'}),
       badge?el('span',{className:'badge',textContent:'heute Nacht'}):''));
   if(!offPer){
-    box.append(row('Jede Nacht',S.off[0],v=>{for(const n of S.off)Object.assign(n,v);renderOff()}),
+    box.append(row('Täglich',S.off[0],v=>{for(const n of S.off)Object.assign(n,v);renderOff()}),
       el('div',{className:'acts'},el('button',{textContent:'Pro Nacht einstellen',onclick:()=>{offPer=true;renderOff()}})));
     return;
   }
@@ -965,10 +966,15 @@ async function status(){
       if(!dirty()&&!EV.dirty()){leaving=true;location.reload();return}
       $('newFw').hidden=false;
     }
-    const age=s.dataAgeS<0?'noch keine Daten':'Daten von vor '+(s.dataAgeS<120?s.dataAgeS+' s':Math.round(s.dataAgeS/60)+' min');
-    const up=s.uptimeS<7200?Math.round(s.uptimeS/60)+' min':Math.round(s.uptimeS/3600)+' h';
+    // up top only what the board shows; firmware, uptime and signal are on "Technik"
+    const ago=t=>t<120?t+' s':t<7200?Math.round(t/60)+' min':Math.round(t/3600)+' h';
+    const shows=s.race?'Bahnrennen läuft':s.lastRound?'Letzte Runde läuft':s.bouncer?'Rausschmeißer läuft'
+      :s.karaoke?'Tafel zeigt die Karaoke-Liste':s.event?'Tafel zeigt das Event':s.off?'Ruhezeit, die Tafel ist aus':'Tafel zeigt die Abfahrten';
+    const dep=!s.karaoke&&!s.event&&!s.off&&!s.race&&!s.lastRound;
+    $('status').textContent=shows+(!dep?'':s.dataAgeS<0?' · noch keine Abfahrten geladen':' · Stand vor '+ago(s.dataAgeS));
     $('ssidNow').textContent=s.ssid;
-    $('status').textContent=`Firmware ${s.build} · läuft seit ${up} · ${age} · ${s.race?'Bahnrennen':s.lastRound?'Letzte Runde':s.bouncer?'Rausschmeißer':s.karaoke?'Karaoke läuft':s.event?'Event läuft':s.off?'Ruhezeit':'Panel an'} · WLAN ${s.rssi} dBm`;
+    $('signal').textContent=(s.rssi>=-60?'gut':s.rssi>=-70?'mittel':'schwach')+` (${s.rssi}\u00a0dBm)`;
+    $('fwInfo').textContent=`Firmware ${s.build}, läuft seit ${ago(s.uptimeS)}.`;
     shown=s.karaoke?'karaoke':s.event?'event':'dep';raceOn=!!s.race;bouncerOn=!!s.bouncer;lastRoundOn=!!s.lastRound;renderModes();
     renderMatch('matchInfo',s.match);renderMatch('hsvInfo',s.hsv);
     if(S)renderTimeline();
