@@ -8,35 +8,92 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Abfahrtstafel">
 <style>
-:root{--err:#b3261e;--errbg:#fbeae8;--bg:#f6f4f1;--card:#fff;--fg:#222;--muted:#6b6560;--line:#e2ddd6;--accent:#a84f08;--on-accent:#fff;--led:#ff7800;--ledoff:#2a2420;--panel:#120f0c}
-@media (prefers-color-scheme:dark){:root{--bg:#151311;--card:#1f1c19;--fg:#eee;--muted:#a39d95;--line:#38332d;--accent:#e07a1f;--on-accent:#151311;--err:#ff8a80;--errbg:#3a1f1c;color-scheme:dark}}
+:root{--err:#b3261e;--errbg:#fbeae8;--bg:#f6f4f1;--card:#fff;--fg:#222;--muted:#6b6560;--line:#e2ddd6;--accent:#a84f08;--on-accent:#fff;--led:#ff7800;--ledoff:#2a2420;--panel:#120f0c;
+  /* depth: the page is paper, sections lie on it, wells are pressed into them,
+     what is picked lies on the well again; shadows warm, from above */
+  --well:#f0ece6;--accent-hi:#c0610f;--ok:#2e9d4f;
+  --ring:0 0 0 1px rgba(74,44,14,.07);
+  --raise:0 1px 2px rgba(74,44,14,.06),0 4px 14px -4px rgba(74,44,14,.12);
+  --lift:0 2px 4px rgba(74,44,14,.08),0 10px 24px -8px rgba(74,44,14,.2);
+  --btn:0 1px 1px rgba(74,44,14,.07),0 1px 3px -1px rgba(74,44,14,.12);
+  --hi:inset 0 1px 0 rgba(255,255,255,.75);
+  --sunk:inset 0 1px 2px rgba(74,44,14,.09);
+  --glow:0 1px 2px rgba(120,50,0,.25),0 4px 12px -4px rgba(168,79,8,.5);
+  --bezel:#0b0908}
+@media (prefers-color-scheme:dark){:root{--bg:#151311;--card:#1f1c19;--fg:#eee;--muted:#a39d95;--line:#38332d;--accent:#e07a1f;--on-accent:#151311;--err:#ff8a80;--errbg:#3a1f1c;color-scheme:dark;
+  --well:#181614;--accent-hi:#f08d33;--ok:#4cc46e;
+  --ring:0 0 0 1px rgba(255,232,205,.06);
+  --raise:0 1px 2px rgba(0,0,0,.35),0 8px 20px -8px rgba(0,0,0,.6);
+  --lift:0 2px 4px rgba(0,0,0,.4),0 12px 28px -10px rgba(0,0,0,.75);
+  --btn:0 1px 2px rgba(0,0,0,.4);
+  --hi:inset 0 1px 0 rgba(255,240,220,.06);
+  --sunk:inset 0 1px 3px rgba(0,0,0,.45);
+  --glow:0 1px 2px rgba(0,0,0,.5),0 6px 14px -6px rgba(0,0,0,.7);
+  --bezel:#090706}}
 *{box-sizing:border-box}
+html{scrollbar-color:var(--line) transparent;-webkit-tap-highlight-color:transparent}
+::selection{background:color-mix(in srgb,var(--accent) 28%,transparent)}
+input,textarea{caret-color:var(--accent)}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,system-ui,sans-serif;padding:16px 16px 90px}
 main{max-width:760px;margin:0 auto}
+/* columns: on a phone one below the other (in reading order, `order` where the wide
+   layout groups differently); from 1000px two side by side, the page up to 1240px */
+.cols{display:flex;flex-direction:column}
+.col{display:contents}
+.cols section.first{order:1}.cols section.next{order:2}.cols section.last{order:3}
+@media (min-width:1000px){
+  main{max-width:1240px}
+  /* both columns end level: the last section of each grows to the bottom */
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px;align-items:stretch}
+  .col{display:flex;flex-direction:column;min-width:0}
+  .col>section:last-child{flex:1}
+  /* Jetzt: the board's modes and the shows side by side in three rows,
+     every card as high as the highest (rows shared across both sections) */
+  @supports (grid-template-rows:subgrid){
+    #t-jetzt .cols{grid-template-rows:auto auto repeat(3,1fr)}
+    #t-jetzt .col,#t-jetzt .modes,#t-jetzt .shows{display:contents}
+    #t-jetzt section{display:grid;grid-template-rows:subgrid;grid-row:1/-1;row-gap:8px;margin:0}
+    #t-jetzt section>h2{grid-row:1;margin:0 0 2px}
+    #t-jetzt section>.hint{grid-row:2;margin:0 0 2px}
+    #t-jetzt :is(.mode,.show):nth-of-type(1){grid-row:3}
+    #t-jetzt :is(.mode,.show):nth-of-type(2){grid-row:4}
+    #t-jetzt :is(.mode,.show):nth-of-type(3){grid-row:5}
+  }
+  /* the event preview stays in view while the scenes beside it scroll */
+  .pin{position:sticky;top:80px}
+  /* full width, but a text field needn't run across the whole screen */
+  .fctl{max-width:760px}
+}
+h1,h2,h3{text-wrap:balance}
+.hint,.mode small,.extra details p{text-wrap:pretty}
 a{color:var(--accent)}
-h1{font-size:22px;margin:4px 0 2px}
-h2{font-size:17px;margin:0 0 10px}
+h1{font-size:23px;font-weight:800;letter-spacing:-.02em;margin:4px 0 2px}
+h2{font-size:17px;letter-spacing:-.01em;margin:0 0 10px}
 h3{font-size:15px;margin:16px 0 4px}
-.status{color:var(--muted);font-size:13px;margin-bottom:10px}
+.status{color:var(--muted);font-size:13px;margin-bottom:10px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:7px}
+.status::before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 18%,transparent)}
+body.unreachable .status::before{background:var(--err);box-shadow:0 0 0 3px color-mix(in srgb,var(--err) 18%,transparent)}
 /* tabs: one link per tab, the page shows the one in the address (#zeitplan);
    an event has no tab of its own but a page below "Jetzt" (#event), opened from its card */
-.top{position:sticky;top:0;z-index:2;background:var(--bg);margin-bottom:4px}
-.tabs{display:flex;gap:4px;padding:6px 0 10px;overflow-x:auto}
+.top{position:sticky;top:0;z-index:2;background:var(--bg);margin-bottom:4px;padding:6px 0 10px}
+.top::after{content:'';position:absolute;left:0;right:0;top:100%;height:14px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
+.tabs{display:flex;gap:3px;padding:4px;overflow-x:auto;background:var(--well);border-radius:12px;box-shadow:var(--sunk),var(--ring);scrollbar-width:none}
 /* the board does not answer: a banner below the tabs, the live buttons dimmed */
-.offline{background:var(--errbg);color:var(--err);border:1px solid currentColor;border-radius:8px;padding:8px 12px;font-size:14px;margin-bottom:10px}
+.offline{background:var(--errbg);color:var(--err);border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:10px;padding:8px 12px;font-size:14px;margin-top:10px;box-shadow:var(--btn)}
 body.unreachable .act button,body.unreachable .mode .pick,body.unreachable #kaState button,body.unreachable #raceFiesta,body.unreachable #goalTest,body.unreachable #hsvTest{opacity:.45}
 /* an error right below what was tapped */
 .err{color:var(--err);font-size:13px;font-weight:600;margin:4px 2px 0}
 button[aria-busy]{cursor:progress}
-.tabs a{flex:1;text-align:center;white-space:nowrap;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;text-decoration:none;font-size:14px}
-.tabs a.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.tabs a{flex:1;text-align:center;white-space:nowrap;padding:8px 10px;border-radius:9px;color:inherit;text-decoration:none;font-size:14px;transition:background-color .2s,box-shadow .2s,color .2s}
+.tabs a.on{background:linear-gradient(var(--accent-hi),var(--accent));background-color:var(--accent);color:var(--on-accent);font-weight:600;box-shadow:var(--glow),inset 0 1px 0 rgba(255,255,255,.18)}
+@media (hover:hover){.tabs a:not(.on):hover{background:color-mix(in srgb,var(--card) 70%,transparent)}}
 .tabs a.dirty::after,a.more.dirty::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-left:5px;vertical-align:2px}
 .tabs a.dirty:not(.on)::after{background:var(--accent)}
 .sub{display:flex;align-items:baseline;gap:12px;margin:0 0 10px}
 .sub a{font-weight:600;text-decoration:none;font-size:14px}
 .sub b{font-size:18px}
-section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+section{background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:var(--raise),var(--ring),var(--hi)}
 .hint{color:var(--muted);font-size:13px;margin:4px 0 10px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .row:first-child,h2+.row,h3+.row,.hint+.row{border-top:0}
@@ -47,44 +104,58 @@ input,select,button{font:inherit;color:inherit}
 /* keyboard focus: always visible, also inside the segments */
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .seg button:focus-visible{outline-offset:-4px}
-input[type=text],input[type=password],input[type=time],input[type=number],select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 7px}
+input[type=text],input[type=password],input[type=time],input[type=number],select{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:5px 8px;box-shadow:var(--sunk);transition:border-color .15s,box-shadow .15s}
+input[type=text]:focus,input[type=password]:focus,input[type=time]:focus,input[type=number]:focus,select:focus{border-color:var(--accent);box-shadow:var(--sunk),0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+input:not([type]),input[type=text],input[type=number],input[type=time]{font-variant-numeric:tabular-nums}
 input[type=text],input[type=password]{flex:1;min-width:140px}
 input[type=number]{width:80px}
 input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
-input[type=color]{width:34px;height:34px;padding:1px;border:1px solid var(--line);border-radius:50%;background:none;cursor:pointer}
+input[type=color]{width:34px;height:34px;padding:1px;border:1px solid var(--line);border-radius:50%;background:none;cursor:pointer;box-shadow:var(--btn)}
 input:disabled,select:disabled{opacity:.6}
-button{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
-button:disabled{opacity:.5;cursor:default}
+button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer;box-shadow:var(--btn),var(--hi);
+  transition:background-color .15s,border-color .15s,box-shadow .15s,transform .1s cubic-bezier(.2,.8,.2,1)}
+@media (hover:hover){button:hover:not(:disabled){border-color:color-mix(in srgb,var(--line),var(--fg) 18%)}}
+button:active:not(:disabled){transform:translateY(1px);box-shadow:var(--sunk)}
+button:disabled{opacity:.5;cursor:default;box-shadow:none}
+.mode .pick:active:not(:disabled),.thumb:active:not(:disabled){transform:none;box-shadow:none}
 button.add{margin-top:8px}
 button.del{color:var(--err)}
-button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+button.primary,.days button.on,.chips button.on,.ka button.done{background:linear-gradient(var(--accent-hi),var(--accent));background-color:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600;box-shadow:var(--glow),inset 0 1px 0 rgba(255,255,255,.2)}
+@media (hover:hover){button.primary:hover:not(:disabled){border-color:var(--accent);filter:brightness(1.07)}}
+button.primary:active:not(:disabled){box-shadow:inset 0 2px 4px rgba(0,0,0,.25)}
 .val{width:48px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
-.seg{display:flex;border:1px solid var(--line);border-radius:8px;width:100%;max-width:520px}
-.seg button{flex:1;border:0;border-radius:0;border-left:1px solid var(--line);padding:7px 6px;font-size:14px}
-.seg button:first-child{border-left:0;border-radius:7px 0 0 7px}
-.seg button:last-child{border-radius:0 7px 7px 0}
-.seg button.on{background:var(--accent);color:var(--on-accent);font-weight:600;opacity:1}
+.seg{display:flex;gap:3px;padding:3px;background:var(--well);border-radius:10px;width:100%;max-width:520px;box-shadow:var(--sunk),var(--ring)}
+.seg button{flex:1;border:0;border-radius:7px;padding:7px 6px;font-size:14px;background:none;box-shadow:none}
+@media (hover:hover){.seg button:not(.on):hover{background:color-mix(in srgb,var(--card) 65%,transparent)}}
+.seg button.on{background:linear-gradient(var(--accent-hi),var(--accent));background-color:var(--accent);color:var(--on-accent);font-weight:600;opacity:1;box-shadow:var(--glow),inset 0 1px 0 rgba(255,255,255,.18)}
 .field{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:5px 0}
 .flabel{width:96px;color:var(--muted);font-size:13px}
 .fctl{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;flex:1;min-width:200px}
-.note{background:var(--bg);border-radius:6px;padding:6px 10px;font-size:13px;margin-bottom:8px}
+.note{background:var(--well);border-radius:9px;padding:7px 11px;font-size:13px;margin-bottom:8px;box-shadow:var(--sunk)}
 /* Jetzt: what the board shows, one of them at a time */
 .modes{display:flex;flex-direction:column;gap:8px}
-.mode{border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.mode.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--card)}
-.mode .pick{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;padding:12px}
-.mode .pick i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);margin-top:1px}
-.mode.on .pick i{border-color:var(--accent);background:radial-gradient(var(--accent) 40%,transparent 45%)}
+.mode,.show{border-radius:12px;background:var(--well);box-shadow:var(--sunk),var(--ring);transition:background-color .25s,box-shadow .25s}
+.mode.on,.show.on{background:var(--card);box-shadow:var(--lift),0 0 0 1.5px var(--accent),var(--hi)}
+.mode .pick{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;padding:12px;box-shadow:none;transform:none}
+.mode .pick i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);margin-top:1px;background:var(--card);box-shadow:var(--sunk);transition:border-color .2s,background .2s}
+.mode.on .pick i{border-color:var(--accent);background:radial-gradient(var(--accent-hi) 0,var(--accent) 34%,transparent 40%),var(--card)}
 .mode.paused .pick i{border-style:dashed}
 .mode .pick span{flex:1;min-width:0}
 .mode b{display:block}
 .mode small{display:block;color:var(--muted);font-size:13px}
-.mode em{font-style:normal;font-size:12px;font-weight:600;color:var(--accent);white-space:nowrap;padding-top:2px}
+.mode em{font-style:normal;font-size:12px;font-weight:600;color:var(--accent);white-space:nowrap;padding-top:2px;display:flex;align-items:center;gap:6px}
+/* the one moving thing: a lamp that breathes while something runs */
+.mode.on:not(.paused) em:not(:empty)::before,.show.on .state:not(:empty)::before{content:'';flex:none;display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--led);
+  box-shadow:0 0 6px var(--led);animation:lamp 2.4s cubic-bezier(.16,1,.3,1) infinite}
+.show.on .state:not(:empty)::before{margin-right:6px;vertical-align:1px}
+@keyframes lamp{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--led) 55%,transparent),0 0 6px var(--led)}70%,100%{box-shadow:0 0 0 7px transparent,0 0 6px var(--led)}}
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 .mode.paused em{color:var(--muted)}
 .mode .more{display:block;padding:0 12px 12px 44px}
-.show{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:2px 12px 10px}
-.show.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--card)}
+.mode>.err{margin:-4px 12px 10px 44px}
+.show>.err{margin:2px 0 4px}
+.show{padding:2px 12px 10px}
 a.more{font-weight:600;text-decoration:none;font-size:14px}
 /* Zwischendurch: name, one line, the big button; the rest below or behind "Mehr" */
 .shows{display:flex;flex-direction:column;gap:8px}
@@ -99,9 +170,9 @@ a.more{font-weight:600;text-decoration:none;font-size:14px}
 .extra button{min-height:36px}
 .extra summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--accent);list-style:none}
 .extra summary::-webkit-details-marker{display:none}
-.extra summary::after{content:' ▾'}
+.extra summary::after,.setup>summary::after{content:'';display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);margin-left:8px;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 .extra details[open]{flex-basis:100%}
-.extra details[open] summary::after{content:' ▴'}
+.extra details[open] summary::after,.setup[open]>summary::after{transform:translateY(1px) rotate(-135deg)}
 .extra details p{color:var(--muted);font-size:13px;margin:4px 0 0}
 /* on "Jetzt" the save bar only shows when it has something to say
    (browsers without :has() keep showing it) */
@@ -115,38 +186,42 @@ body[data-tab=jetzt] footer:not(:has(#save:enabled,#msg:not(:empty),#stale:not([
 .pv{flex:1;min-width:0;cursor:pointer}
 .promo.off .pv{opacity:.4}
 .pinfo{flex:none;width:76px;color:var(--muted);font-size:12px;line-height:1.2;white-space:pre-line}
-.chev{width:36px;padding:5px 0}
+.chev{width:36px;min-height:32px;padding:5px 0;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.chev::before,.cdot .chev2::before{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.chev[aria-expanded=true]::before,.cdot[aria-expanded=true] .chev2::before{transform:translateY(1px) rotate(-135deg)}
+.cdot .chev2{display:inline-flex;width:12px;justify-content:center}
 .pbody{padding:6px 0 4px 26px}
-.led{display:flex;align-items:center;gap:8px;background:var(--panel);color:var(--led);border-radius:6px;padding:0 10px;height:32px;font:600 14px ui-monospace,Menlo,monospace;white-space:nowrap;overflow:hidden;justify-content:center}
+.led{display:flex;align-items:center;gap:8px;background:var(--panel);color:var(--led);border-radius:7px;padding:0 10px;height:32px;font:600 14px ui-monospace,Menlo,monospace;white-space:nowrap;overflow:hidden;justify-content:center;
+  text-shadow:0 0 6px color-mix(in srgb,currentColor 55%,transparent);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),inset 0 2px 6px rgba(0,0,0,.7),0 0 0 2px var(--bezel),0 2px 6px -1px rgba(0,0,0,.35)}
+.led canvas.icon{filter:drop-shadow(0 0 3px rgba(255,120,0,.45))}
 .led.left{justify-content:flex-start}
 .led .tx{display:flex;align-items:center;gap:6px;min-width:0}
 .led .t{overflow:hidden;text-overflow:ellipsis}
 .led .ln{width:28px;flex:none;display:flex;justify-content:flex-end}
 .led.dep .tx{flex:1}
-.led .empty{opacity:.4;font-weight:400}
+.led .empty{opacity:.4;font-weight:400;text-shadow:none}
 canvas.icon{background:var(--panel);border-radius:4px;image-rendering:pixelated;vertical-align:middle}
 .icons{display:flex;flex-wrap:wrap;gap:12px}
 .icons figure{margin:0;text-align:center;font-size:12px;color:var(--muted)}
-.editor{display:grid;grid-template-columns:repeat(12,22px);gap:2px;background:var(--panel);padding:6px;border-radius:6px;width:max-content;touch-action:none;user-select:none}
-.editor div{width:22px;height:22px;border-radius:50%;background:var(--ledoff)}
-.editor div.on{background:var(--led)}
+.editor{display:grid;grid-template-columns:repeat(12,22px);gap:2px;background:var(--panel);padding:8px;border-radius:9px;width:max-content;touch-action:none;user-select:none;box-shadow:inset 0 2px 8px rgba(0,0,0,.7),0 0 0 3px var(--bezel),0 6px 16px -6px rgba(0,0,0,.45)}
+.editor div{width:22px;height:22px;border-radius:50%;background:var(--ledoff);box-shadow:inset 0 1px 2px rgba(0,0,0,.6);transition:background-color .12s,box-shadow .12s}
+.editor div.on{background:radial-gradient(circle at 40% 35%,#ffb066,var(--led) 60%);box-shadow:0 0 7px rgba(255,120,0,.7)}
 .days{display:inline-flex;gap:3px}
 .days button{padding:3px 0;width:30px;font-size:13px}
-.days button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 /* Tafel: what is rarely changed, folded away */
 .setup{margin-bottom:14px}
-.setup>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-weight:600}
+.setup>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;background:var(--card);border-radius:14px;padding:13px 16px;font-weight:600;box-shadow:var(--raise),var(--ring),var(--hi)}
 .setup>summary::-webkit-details-marker{display:none}
-.setup>summary::after{content:' ▾';color:var(--muted)}
+.setup>summary::after{color:var(--muted)}
 .setup[open]>summary{margin-bottom:14px}
-.setup[open]>summary::after{content:' ▴'}
 .setup>summary span{flex:1}
 .setup>summary small{display:block;font-weight:400;color:var(--muted);font-size:13px}
 /* Zeitplan */
-.tl{position:relative;height:30px;border-radius:6px;border:1px solid var(--line);overflow:hidden}
+.tl{position:relative;height:32px;border-radius:8px;overflow:hidden;box-shadow:var(--sunk),var(--ring);background:var(--well)}
+.tl::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 3px rgba(0,0,0,.18);pointer-events:none}
 .tl span{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:12px;overflow:hidden;white-space:nowrap}
-.tl i{position:absolute;top:0;bottom:0;width:2px;background:var(--fg)}
-.tlx{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:2px}
+.tl i{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--fg);box-shadow:0 0 0 1px color-mix(in srgb,var(--card) 70%,transparent)}
+.tlx{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:4px;font-variant-numeric:tabular-nums}
 .grp{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .lbl{width:60px}
 .night{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
@@ -155,62 +230,63 @@ canvas.icon{background:var(--panel);border-radius:4px;image-rendering:pixelated;
 .night input[type=checkbox]{flex:none}
 .night .grp{flex-wrap:wrap}
 .night.today label{font-weight:600}
-.badge{font-size:11px;font-weight:600;color:var(--on-accent);background:var(--accent);border-radius:4px;padding:1px 5px;margin-left:8px;white-space:nowrap}
+.badge{font-size:11px;font-weight:600;color:var(--on-accent);background:var(--accent);border-radius:5px;padding:1px 6px;margin-left:8px;white-space:nowrap;box-shadow:var(--glow)}
 .night .muted{color:var(--muted);font-size:13px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .paused .pnote{color:var(--muted);font-size:13px;width:100%}
 /* Event */
 #t-event .row{padding:0;border-top:0}
-#evState{background:var(--card);border:1px solid var(--line);padding:8px 12px;margin-bottom:14px}
-canvas.board{display:block;width:100%;aspect-ratio:3/1;background:var(--panel);border-radius:6px;image-rendering:pixelated}
+#evState{background:var(--card);padding:9px 13px;margin-bottom:16px;border-radius:12px;box-shadow:var(--raise),var(--ring)}
+canvas.board{display:block;width:100%;aspect-ratio:3/1;background:var(--panel);border-radius:10px;image-rendering:pixelated;border:6px solid var(--bezel);box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 1px 0 rgba(255,255,255,.08),0 12px 28px -12px rgba(0,0,0,.6),var(--ring)}
 .cap{color:var(--muted);font-size:13px;margin-top:6px}
 .scene{border-top:1px solid var(--line);padding:8px 0}
 .scene:first-of-type{border-top:0}
 .shead{display:flex;gap:8px;align-items:center}
 .chip{flex:1;min-width:0;cursor:pointer;display:flex;gap:10px;align-items:center}
-.chip .led{width:96px;height:32px;flex:none;border-radius:4px;background:var(--panel);display:flex;align-items:center;justify-content:center;overflow:hidden;font:600 12px ui-monospace,Menlo,monospace;white-space:nowrap;padding:0 4px}
+.chip .led{width:96px;height:32px;flex:none;border-radius:6px;background:var(--panel);display:flex;align-items:center;justify-content:center;overflow:hidden;font:600 12px ui-monospace,Menlo,monospace;white-space:nowrap;padding:0 4px}
 .chip b{display:block}
 .chip small{color:var(--muted);font-size:13px}
 .scene.open .chip .led{outline:2px solid var(--accent);outline-offset:1px}
 .sbody{padding:10px 0 4px}
-.line{background:var(--bg);border-radius:8px;padding:8px 10px;margin-top:8px}
+.line{background:var(--well);border-radius:11px;padding:8px 11px;margin-top:10px;box-shadow:var(--sunk),var(--ring)}
 .line .field{padding:4px 0}
 .swatches{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.sw{width:34px;height:34px;border-radius:50%;padding:0;border:1px solid rgba(0,0,0,.2)}
-.sw.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--accent)}
+.sw{width:34px;height:34px;border-radius:50%;padding:0;border:1px solid rgba(0,0,0,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 3px rgba(0,0,0,.15),0 1px 2px rgba(0,0,0,.2)}
+.sw.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 2px var(--card),0 0 0 4px var(--accent)}
 .sw.rainbow{background:conic-gradient(#ff4040,#ffb000,#ffe600,#4be04b,#29c6ff,#8a5bff,#ff3bd0,#ff4040)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{border-radius:16px;padding:5px 12px}
-.chips button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 .pvbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .pvbar .cap{flex:1;margin:0;min-width:180px}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.thumb{background:none;border:0;padding:0;text-align:left;cursor:pointer;font-size:14px}
+.thumb{background:none;border:0;padding:0;text-align:left;cursor:pointer;font-size:14px;box-shadow:none}
 .thumb canvas,.thumb .new{display:block;width:100%;aspect-ratio:3/1;border-radius:6px}
-.thumb canvas{background:var(--panel);image-rendering:pixelated}
+.thumb canvas{background:var(--panel);image-rendering:pixelated;border:4px solid var(--bezel);border-radius:8px;box-shadow:0 8px 18px -10px rgba(0,0,0,.6);transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+@media (hover:hover){.thumb:hover canvas{transform:translateY(-2px);box-shadow:0 12px 22px -10px rgba(0,0,0,.65)}}
+.thumb b{display:block;margin-top:6px}
 .thumb.on canvas{outline:2px solid var(--accent);outline-offset:2px}
-.thumb .new{border:1.5px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--muted)}
+.thumb .new{border:1.5px dashed color-mix(in srgb,var(--line),var(--fg) 15%);background:var(--well);box-shadow:var(--sunk);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--muted)}
 .thumb small{display:block;color:var(--muted);font-size:12px}
 #imgEditor{border-top:1px solid var(--line);margin-top:14px;padding-top:4px}
-.zoomwrap{overflow:auto;background:var(--panel);border-radius:6px;margin:8px 0;max-height:70vh}
+.zoomwrap{overflow:auto;background:var(--panel);border-radius:9px;margin:8px 0;max-height:70vh;border:4px solid var(--bezel);scrollbar-color:#3a322b transparent}
 #edCanvas{display:block;width:100%;image-rendering:pixelated;cursor:crosshair;touch-action:none}
 .frames{display:flex;flex-wrap:wrap;gap:8px}
-.frames canvas{width:96px;aspect-ratio:3/1;background:var(--panel);border-radius:4px;cursor:pointer;image-rendering:pixelated}
+.frames canvas{width:96px;aspect-ratio:3/1;background:var(--panel);border-radius:6px;border:3px solid var(--bezel);cursor:pointer;image-rendering:pixelated}
 .frames canvas.on{outline:2px solid var(--accent);outline-offset:1px}
 .pal{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .pal .sw{width:30px;height:30px;border-radius:6px}
 /* Karaoke */
-#kaState{background:var(--card);border:1px solid var(--line);padding:8px 12px;margin-bottom:14px}
+#kaState{background:var(--card);padding:9px 13px;margin-bottom:16px;border-radius:12px;box-shadow:var(--raise),var(--ring)}
 #kaState button{margin-left:6px}
 .ka{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0 6px 8px;border-top:1px solid var(--line);border-left:4px solid transparent}
 .ka:first-child{border-top:0}
 .ka.shown{border-left-color:var(--c)}
+.ka.shown .no{text-shadow:0 0 8px color-mix(in srgb,var(--c) 60%,transparent)}
 .ka .no{width:22px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
 .ka.shown .no{color:var(--fg);font-weight:600}
 .ka input[type=text]{min-width:90px}
 .ka .kn{flex:2}.ka .ks{flex:3}
 .ka button{padding:5px 9px}
-.ka button.done{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 .kadd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .kadd input[type=text]{min-width:120px}
 .kadd .kn{flex:2}.kadd .ks{flex:3}
@@ -220,13 +296,14 @@ canvas.board{display:block;width:100%;aspect-ratio:3/1;background:var(--panel);b
 #kaColors .flabel{width:96px}
 #kaColors .fctl{min-width:0}
 .cdot{display:inline-flex;align-items:center;gap:8px}
-.cdot i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}
+.cdot i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
 .cdot .chev2{color:var(--muted)}
 .cpick{padding:4px 0 10px 106px}
 @media (max-width:560px){.cpick{padding-left:0}}
-#kaNext{display:block;width:100%;padding:14px 12px;font-size:18px;line-height:1.3}
+#kaNext{display:block;width:100%;padding:14px 12px;font-size:18px;line-height:1.3;border-radius:12px}
 #kaNext small{display:block;font-size:14px;font-weight:400;opacity:.9}
 @media (max-width:560px){.ka .ks{order:1;flex-basis:100%;margin-left:28px}}
+.days button.on{box-shadow:0 1px 2px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.2)}
 /* touch: targets of about 44px; the desktop stays compact */
 @media (pointer:coarse){
   button,.tabs a,.extra button{min-height:44px}
@@ -239,16 +316,17 @@ canvas.board{display:block;width:100%;aspect-ratio:3/1;background:var(--panel);b
   input[type=range]{min-height:32px}
 }
 /* Technik */
-#log{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;margin:0 0 8px;max-height:60vh;overflow:auto;font:12px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all}
+#log{background:var(--well);border:0;box-shadow:var(--sunk),var(--ring);border-radius:9px;padding:8px;margin:0 0 8px;max-height:60vh;overflow:auto;font:12px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all}
 /* narrow: times and ⏸︎ ✕ on top, the slider below at full width */
 @media (max-width:560px){#dim .row>button:first-of-type{margin-left:auto}#dim .row>input[type=range],#dim .val{order:1}#dim .pnote{order:2}.badge{margin-left:0}.night label{min-width:74px}.pbody{padding-left:0}.flabel{width:100%}.tabs a{padding:8px 6px}}
 /* the save bar of the open tab: the settings, or on "Event" the event */
-footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px -12px rgba(74,44,14,.25)}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){footer{background:color-mix(in srgb,var(--card) 78%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}}
 .bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center}
-footer button{background:var(--accent);border-color:var(--accent);color:var(--on-accent);padding:8px 22px;font-weight:600}
-footer button:disabled{background:var(--bg);border-color:var(--line);color:var(--muted);font-weight:400;opacity:1}
+footer button{background:linear-gradient(var(--accent-hi),var(--accent));background-color:var(--accent);border-color:var(--accent);color:var(--on-accent);padding:8px 22px;font-weight:600;box-shadow:var(--glow),inset 0 1px 0 rgba(255,255,255,.2)}
+footer button:disabled{background:var(--well);border-color:var(--line);color:var(--muted);font-weight:400;opacity:1;box-shadow:var(--sunk)}
 .stale{width:100%;text-align:center;font-size:14px}
-.stale button{background:var(--bg);border-color:var(--line);color:inherit;padding:5px 10px;font-weight:400;margin:2px}
+.stale button{background:var(--card);border-color:var(--line);color:inherit;padding:5px 10px;font-weight:400;margin:2px;box-shadow:var(--btn),var(--hi)}
 .msg{font-size:14px;color:var(--muted)}
 </style>
 </head>
@@ -264,8 +342,10 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 </div>
 
 <div class="tab" id="t-jetzt">
+<div class="cols"><div class="col">
 <section>
 <h2>Was zeigt die Tafel?</h2>
+<div class="hint">Immer eins davon. Tippen schaltet die Tafel sofort um.</div>
 <div class="modes" role="radiogroup" aria-label="Was zeigt die Tafel?">
 <div class="mode" id="mDep"><button class="pick" role="radio" aria-checked="false"><i></i><span><b>Abfahrten</b>
 <small>Bahnen, Busse und Promos</small></span><em></em></button></div>
@@ -277,7 +357,7 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <a class="more" href="#karaoke">Liste bearbeiten ›</a></div>
 </div>
 </section>
-
+</div><div class="col">
 <section>
 <h2>Zwischendurch</h2>
 <div class="hint">Läuft über dem, was oben gewählt ist.</div>
@@ -302,9 +382,11 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 </div>
 </div>
 </section>
+</div></div>
 </div>
 
 <div class="tab" id="t-tafel" hidden>
+<div class="cols"><div class="col">
 <section>
 <h2>Promos</h2>
 <div class="hint">Kleine Nachrichten vom Café in der 4. Zeile. Auf eine Promo tippen, um sie zu bearbeiten.</div>
@@ -312,6 +394,7 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <div id="promos"></div>
 <button class="add" id="addPromo">+ Eigene Promo</button>
 </section>
+</div><div class="col">
 
 <section>
 <h2>4. Zeile</h2>
@@ -323,6 +406,7 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <div class="hint" style="margin-bottom:6px">St.-Pauli- und HSV-Ticker, Tor-Animationen.</div>
 <a class="more" href="#fussball">Fußball einstellen ›</a>
 </section>
+</div></div>
 
 <details class="setup" id="setupMore"><summary><span>Mehr einstellen<small>Abfahrts-Animation, Icons</small></span></summary>
 <section>
@@ -350,6 +434,7 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <div class="tab" id="t-fussball" hidden>
 <div class="sub"><a href="#tafel">‹ Tafel</a><b>Fußball</b></div>
 <div class="hint">Die Spiele findet die Tafel selbst (Daten: ESPN). Spielen beide gleichzeitig, teilen sie sich die Abfragen.</div>
+<div class="cols"><div class="col">
 <section>
 <h2>St.-Pauli-Ticker</h2>
 <div class="hint">Während eines Spiels von St. Pauli zeigt die 4. Zeile den Spielstand, ab und zu läuft das letzte Tor durch. Promos und Störmeldungen pausieren so lange. Danach kommt der Endstand noch ein paar Stunden als Promo.</div>
@@ -358,6 +443,7 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <div class="note" id="matchInfo" hidden></div>
 <div class="row"><button id="goalTest">Tor testen</button><span class="hint" style="margin:0">zeigt die Animation einmal auf der Tafel (nicht im Event)</span></div>
 </section>
+</div><div class="col">
 <section>
 <h2>HSV-Ticker</h2>
 <div class="hint">Kein Spielstand: nur wenn der HSV ein Tor kassiert, zeigt die ganze Tafel die Raute und „Die Raute kassiert!“ mit Feuerwerk.</div>
@@ -365,7 +451,7 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <div class="note" id="hsvInfo" hidden></div>
 <div class="row"><button id="hsvTest">Gegentor testen</button><span class="hint" style="margin:0">zeigt die Animation einmal auf der Tafel (nicht im Event)</span></div>
 </section>
-
+</div></div>
 </div>
 
 <div class="tab" id="t-rausschmeisser" hidden>
@@ -404,11 +490,13 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <div class="tlx"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div>
 <div class="hint" id="tlNow"></div>
 </section>
+<div class="cols"><div class="col">
 <section>
 <h2>Ruhezeit</h2>
 <div class="hint">Panel dunkel, es werden keine Abfahrten abgerufen. Eine Zeit vor 12 Uhr gehört zum Morgen danach: 03:00 bei „Fr/Sa“ ist Samstag früh.</div>
 <div id="off"></div>
 </section>
+</div><div class="col">
 <section>
 <h2>Helligkeit</h2>
 <div class="row"><label class="lbl" for="bright">Normal</label><input type="range" min="1" max="100" id="bright"><span class="val" id="brightVal"></span><button id="brightReset" title="auf den Standardwert setzen" aria-label="auf den Standardwert setzen">↺</button></div>
@@ -417,18 +505,23 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <div id="dim"></div>
 <div class="acts"><button id="addDim">+ Zeitfenster</button><button id="skipAll"></button></div>
 </section>
+</div></div>
 </div>
 
 <div class="tab" id="t-event" hidden>
 <div class="sub"><a href="#jetzt">‹ Jetzt</a><b>Event</b></div>
 <div class="note" id="evState" hidden></div>
+<div class="cols"><div class="col">
 <section>
+<div class="pin">
 <h2>Vorschau</h2>
 <canvas class="board" id="board" width="768" height="256"></canvas>
 <div class="pvbar"><div class="cap" id="boardCap"></div>
 <button id="play">▶︎ Abspielen</button><button id="test" title="zeigt die Szene 30 Sekunden auf der Tafel, ohne zu speichern">Auf der Tafel testen</button></div>
 <div class="hint" id="testMsg" style="margin:6px 0 0"></div>
+</div>
 </section>
+</div><div class="col">
 
 <section>
 <h2>Szenen</h2>
@@ -460,28 +553,24 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <div class="row" style="margin-top:14px"><button id="edSave" class="primary">Bild speichern</button><button id="edClose">Schließen</button><button id="edDelete" class="del">Bild löschen</button><span class="hint" id="edMsg" style="margin:0"></span></div>
 </div>
 </section>
-
 <section>
 <h2>Helligkeit im Event</h2>
 <div class="row"><input type="range" min="1" max="100" id="evBright" aria-label="Helligkeit im Event"><span class="val" id="evBrightVal"></span><button id="evBrightReset" title="auf den Standardwert setzen">↺</button></div>
 <div class="hint">Gilt, solange das Event läuft. Die Zeitfenster aus dem Zeitplan zählen dann nicht.</div>
 </section>
+</div></div>
 </div>
 
 <div class="tab" id="t-karaoke" hidden>
 <div class="sub"><a href="#jetzt">‹ Jetzt</a><b>Karaoke</b></div>
 <div class="note" id="kaState" hidden></div>
+<div class="cols"><div class="col">
 <section>
 <button class="primary" id="kaNext" hidden></button>
 <div class="undo" id="kaUndo" hidden></div>
 </section>
-<section>
-<h2>Vorschau</h2>
-<canvas class="board" id="kaBoard" width="768" height="256"></canvas>
-<div class="cap">So zeigt es die Tafel. Lange Namen und Songs laufen hin und her.</div>
-</section>
 
-<section>
+<section class="next">
 <h2>Wer singt?</h2>
 <div class="hint">Die ersten vier stehen auf der Tafel, wer danach kommt, rückt nach. Ist jemand fertig, auf ✓ tippen. Jede Änderung gilt sofort, auch auf der Tafel.</div>
 <div id="kaList"></div>
@@ -490,16 +579,24 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <button class="primary" id="kaAddBtn">+ Eintragen</button></form>
 <div class="hint" id="kaMsg" style="margin-top:8px"></div>
 </section>
+</div><div class="col">
+<section class="first">
+<h2>Vorschau</h2>
+<canvas class="board" id="kaBoard" width="768" height="256"></canvas>
+<div class="cap">So zeigt es die Tafel. Lange Namen und Songs laufen hin und her.</div>
+</section>
 
-<section>
+<section class="last">
 <h2>Aussehen</h2>
 <div class="field"><span class="flabel">Überschrift</span><div class="fctl"><input type="text" id="kaTitle" maxlength="30" placeholder="leer: keine"></div></div>
 <div id="kaColors"></div>
 <div class="hint">Die Farben gehören zu den Zeilen der Tafel, nicht zu den Namen: Wer nachrückt, bekommt die Farbe seiner neuen Zeile. Die Helligkeit ist die des Events (unter Event bearbeiten).</div>
 </section>
+</div></div>
 </div>
 
 <div class="tab" id="t-technik" hidden>
+<div class="cols"><div class="col">
 <section>
 <h2>WLAN</h2>
 <div class="hint">Verbunden mit <b id="ssidNow">?</b>, Empfang <span id="signal">?</span>.</div>
@@ -510,6 +607,7 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <button id="wifiSave">WLAN speichern</button></div>
 <span id="wifiMsg" class="hint"></span>
 </section>
+</div><div class="col">
 <section>
 <h2>Log</h2>
 <div class="hint">Die letzten Meldungen der Tafel, dieselben wie am USB-Anschluss. Wird laufend ergänzt, solange es angezeigt wird.</div>
@@ -519,6 +617,7 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <div class="hint"><span id="fwInfo"></span> Startet die Tafel neu, die Seite lädt danach von selbst neu.</div>
 <button id="restart">Neu starten</button> <span id="restartMsg" class="hint"></span>
 </section>
+</div></div>
 </div>
 </main>
 <footer>
@@ -811,7 +910,7 @@ function renderPromos(){
     const upd=()=>{pv.replaceChildren(ledPreview(p));info.textContent=promoInfo(p)};upd();
     card.append(el('div',{className:'phead'},
       el('label',{className:'tick'},el('input',{type:'checkbox',checked:p.on,title:'anzeigen',ariaLabel:'Promo anzeigen: '+(p.text||'ohne Text'),onchange:e=>{p.on=e.target.checked;card.classList.toggle('off',!p.on);upd()}})),
-      pv,info,el('button',{className:'chev',textContent:p._open?'▴':'▾',title:p._open?'zuklappen':'bearbeiten',ariaLabel:(p._open?'Zuklappen: ':'Bearbeiten: ')+(p.text||'Promo'),ariaExpanded:String(!!p._open),onclick:toggle})));
+      pv,info,el('button',{className:'chev',title:p._open?'zuklappen':'bearbeiten',ariaLabel:(p._open?'Zuklappen: ':'Bearbeiten: ')+(p.text||'Promo'),ariaExpanded:String(!!p._open),onclick:toggle})));
     if(p._open)card.append(promoBody(p,i,upd));
     box.append(card);
   });
@@ -1121,7 +1220,10 @@ function showErr(box,text){
   if(!box){if(text)$('msg').textContent=text;return}
   let p=box._err;
   if(!text){if(p)p.remove();box._err=null;return}
-  if(!p||!p.isConnected){p=box._err=el('p',{className:'err'});p.setAttribute('role','alert');box.after(p)}
+  if(!p||!p.isConnected){
+    p=box._err=el('p',{className:'err'});p.setAttribute('role','alert');
+    if(box.matches('.mode,.show'))box.append(p);else box.after(p);  // in its card, the cards on "Jetzt" stay in line
+  }
   p.textContent=text;
   clearTimeout(p._t);p._t=setTimeout(()=>showErr(box,''),15000);  // old news after a while
 }
@@ -1380,7 +1482,7 @@ function renderScenes(full=true){
   S.scenes.forEach((sc,i)=>{
     const card=el('div',{className:'scene'+(i===open?' open':'')});
     card.append(el('div',{className:'shead'},chip(sc,i),
-      el('button',{textContent:i===open?'▴':'▾',ariaLabel:(i===open?'Zuklappen: ':'Bearbeiten: ')+(sc.name||'Szene '+(i+1)),ariaExpanded:String(i===open),onclick:()=>toggle(i)})));
+      el('button',{className:'chev',ariaLabel:(i===open?'Zuklappen: ':'Bearbeiten: ')+(sc.name||'Szene '+(i+1)),ariaExpanded:String(i===open),onclick:()=>toggle(i)})));
     if(i===open)card.append(sceneBody(sc,i));
     box.append(card);
   });
@@ -2017,7 +2119,7 @@ function renderColors(){
     const open=colorOpen===i,known=EV.COLORS.find(([x])=>x===c);
     const dot=el('button',{type:'button',className:'cdot',ariaExpanded:String(open),ariaLabel:(i?name:'Überschrift')+': Farbe '+(known?known[1]:c)+(open?', zuklappen':', ändern'),
       onclick:()=>{colorOpen=open?-1:i;renderColors();$('kaColors').querySelectorAll('.cdot')[i].focus()}},
-      el('i',{style:'background:'+c}),known?known[1]:'eigene',el('span',{className:'chev2',textContent:open?'▴':'▾'}));
+      el('i',{style:'background:'+c}),known?known[1]:'eigene',el('span',{className:'chev2'}));
     return el('div',{},field(name,dot),open?el('div',{className:'cpick'},
       EV.swatches(EV.COLORS,c,(v,typing)=>setColor(setter(v),typing))):'');
   }));
