@@ -327,7 +327,7 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <details class="setup" id="setupMore"><summary><span>Mehr einstellen<small>Abfahrts-Animation, Icons</small></span></summary>
 <section>
 <h2>Abfahrts-Animation</h2>
-<div class="hint">Wie oft eine abfahrende Bahn bzw. ein Bus aus der Zeile fährt. 1 = jedes Mal, 0 = nie. Gilt nach „Änderungen speichern“.</div>
+<div class="hint">Wie oft eine abfahrende Bahn bzw. ein Bus aus der Zeile fährt. 1 = jedes Mal, 0 = nie.</div>
 <div class="row"><label>Bahn: jede <input type="number" min="0" max="100" id="animChance">. Abfahrt</label>
 <label>Bus: jede <input type="number" min="0" max="100" id="animChanceBus">. Abfahrt</label></div>
 </section>
@@ -372,7 +372,7 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <div class="sub"><a href="#jetzt">‹ Jetzt</a><b>Rausschmeißer</b></div>
 <section>
 <h2>Text</h2>
-<div class="hint">Zum Feierabend erst groß über die ganze Tafel, dann in der 4. Zeile, egal was die Tafel gerade zeigt, bis zur Ruhezeit. Änderungen gelten nach „Änderungen speichern“.</div>
+<div class="hint">Zum Feierabend erst groß über die ganze Tafel, dann in der 4. Zeile, egal was die Tafel gerade zeigt, bis zur Ruhezeit.</div>
 <div id="bouncer"></div>
 </section>
 </div>
@@ -381,7 +381,7 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <div class="sub"><a href="#jetzt">‹ Jetzt</a><b>Letzte Runde</b></div>
 <section>
 <h2>Text</h2>
-<div class="hint">Läuft im Wechsel zweier Farben so hoch wie die ganze Tafel immer wieder durch (mit einem Viertel der Tafel Abstand), so lange wie eingestellt, danach ist er wieder weg. Änderungen gelten nach „Änderungen speichern“.</div>
+<div class="hint">Läuft im Wechsel zweier Farben so hoch wie die ganze Tafel immer wieder durch (mit einem Viertel der Tafel Abstand), so lange wie eingestellt, danach ist er wieder weg.</div>
 <div id="lastRound"></div>
 </section>
 </div>
@@ -529,7 +529,7 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <button id="save" disabled>Alles gespeichert</button><span class="msg" id="msg"></span></div>
 <div class="bar" id="evBar" hidden><div class="stale" id="evStale" hidden>Das Event wurde inzwischen auf einem anderen Gerät geändert.
 <button id="evReload">Neu laden</button><button id="evForce" title="die Änderungen vom anderen Gerät gehen verloren">Trotzdem meine speichern</button></div>
-<button id="evSave" disabled>Event gespeichert</button><span class="msg" id="evMsg"></span></div>
+<button id="evSave" disabled>Alles gespeichert</button><span class="msg" id="evMsg"></span></div>
 </footer>
 
 <script>
@@ -1867,7 +1867,7 @@ const dirty=()=>!!S&&JSON.stringify(collect())!==base;
 function updateSave(){
   if(!S)return;
   const d=dirty();
-  $('evSave').disabled=!d;$('evSave').textContent=d?'Event speichern':'Event gespeichert';
+  $('evSave').disabled=!d;$('evSave').textContent=d?'Änderungen speichern':'Alles gespeichert';
   markTabs();
 }
 for(const ev of ['input','change','click'])document.addEventListener(ev,updateSave);
