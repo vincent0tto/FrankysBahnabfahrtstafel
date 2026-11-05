@@ -537,7 +537,10 @@ const $=id=>document.getElementById(id);
 // an error in plain words: no connection, the board busy, or what the board said (German already)
 function errText(e){
   const m=e&&e.message||'';
-  if(e instanceof TypeError)return 'Tafel nicht erreichbar. Bitte gleich nochmal versuchen.';
+  // fetch() fails with a TypeError (Chrome "Failed to fetch", Safari "Load failed", Firefox
+  // "NetworkError …"); any other TypeError is a mistake in this page, not the board being away
+  if(e instanceof TypeError&&/fetch|load failed|network/i.test(m))return 'Tafel nicht erreichbar. Bitte gleich nochmal versuchen.';
+  if(e instanceof TypeError)return 'Fehler in der Seite ('+m+'). Bitte die Seite neu laden.';
   if(e instanceof SyntaxError)return 'Unerwartete Antwort der Tafel. Bitte nochmal versuchen.';
   if(/out of memory/i.test(m))return 'Die Tafel ist gerade beschäftigt. Bitte gleich nochmal versuchen.';
   if(/not found/i.test(m))return 'Das kennt die Tafel nicht (neue Firmware?). Bitte die Seite neu laden.';

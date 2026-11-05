@@ -220,9 +220,15 @@ Leiste mit jedem neuen Event nicht länger wird:
   - **Event bearbeiten**: Szenen, Bilder und Helligkeit des Events (siehe *Event-Modus*).
   - **Liste bearbeiten**: die Karaoke-Liste (siehe *Karaoke*).
   - **Text bearbeiten** (`/#rausschmeisser`, `/#letzterunde`), **Mexikaner einstellen** (`/#mexikaner`).
-- **Tafel**: Promos, 4. Zeile, Abfahrts-Animation, Fußball und Icons.
+  - Jede Karte hat einen Satz Erklärung; der Rest steht unter *Mehr*. Klappt etwas nicht, steht
+    der Grund direkt unter der Karte.
+- **Tafel**: Promos und 4. Zeile; **Fußball einstellen** öffnet die Ticker (`/#fussball`);
+  Abfahrts-Animation und Icons stehen eingeklappt unter *Mehr einstellen*.
 - **Zeitplan**: Ruhezeit und Helligkeit.
-- **Technik**: WLAN, Log, Neustart.
+- **Technik**: WLAN (mit Empfang), Log, Neustart (mit Firmware-Stand und Laufzeit).
+
+Oben steht, was die Tafel gerade zeigt (bei Abfahrten mit dem Alter der Daten). Antwortet die
+Tafel zweimal hintereinander nicht, erscheint unter den Tabs ein Hinweis, bis sie wieder da ist.
 
 Im Einzelnen:
 
@@ -267,16 +273,17 @@ Im Einzelnen:
   **Helligkeit** in Prozent: ein Normalwert (85 %, ↺ setzt ihn zurück) und bis zu 4
   Zeitfenster mit eigener Helligkeit, die sich einzeln oder alle zusammen einmal aussetzen lassen.
   100 % entsprechen 70 % der Hardware-Helligkeit des Panels (`BRIGHTNESS_MAX`).
-- **Technik**: **WLAN**, Name und Passwort, gilt nach einem Neustart (siehe
-  oben); **Log**, die letzten Meldungen der Tafel (dieselben wie am USB-Anschluss, mit Uhrzeit),
+- **Technik**: **WLAN**, Name und Passwort (verdeckt, *zeigen* blendet es ein), gilt nach einem
+  Neustart (siehe oben), dazu der Empfang (gut ab −60 dBm, mittel ab −70 dBm, sonst schwach); **Log**, die letzten Meldungen der Tafel (dieselben wie am USB-Anschluss, mit Uhrzeit),
   alle 10 Sekunden ergänzt, solange es angezeigt wird und der Tab im Vordergrund ist (die Tafel
   hält etwa 32 KB davon im PSRAM, `LOG_BUFFER_BYTES`; nach einem Neustart beginnt es von vorn);
-  **Neu starten**.
+  **Neu starten**, dazu Firmware-Stand und Laufzeit.
 
 Der Knopf unten zeigt, ob es ungespeicherte Änderungen gibt, auf der Seite *Event* für das Event,
 sonst für die Einstellungen; ein Punkt am Tab zeigt, wo sie sind (beim Event an *Jetzt* und am
 Link „Event bearbeiten“). Verlässt man die Seite mit
-welchen, fragt der Browser nach.
+welchen, fragt der Browser nach. Auf *Jetzt* erscheint der Knopf nur, wenn es etwas zu speichern
+gibt; die Karaoke-Liste speichert jede Änderung sofort und hat keinen.
 
 Ändert jemand die Einstellungen auf einem anderen Gerät, übernimmt eine offene Seite das von
 selbst: alle 15 Sekunden und sobald der Tab wieder im Vordergrund ist. Hat man auf der Seite
@@ -375,7 +382,7 @@ in der Liste, schiebt sie mit ▲/▼ um und nimmt sie mit ✕ heraus; beim erst
 **✓ Fertig**, danach rücken alle nach (für 15 s gibt es *Rückgängig*). Dasselbe macht der große
 Knopf oben im Tab („✓ Franky ist fertig“, darunter, wer als Nächstes dran ist). Die Farben gehören zu den
 4 Zeilen der Tafel und zur Überschrift, nicht zu den Namen: Wer nachrückt, bekommt die Farbe
-seiner neuen Zeile. Jede Änderung speichert sofort (`POST /api/karaoke`, als `/karaoke.json` im
+seiner neuen Zeile; jede Zeile zeigt ihre Farbe als Punkt, antippen klappt die Auswahl auf. Jede Änderung speichert sofort (`POST /api/karaoke`, als `/karaoke.json` im
 selben Dateisystem wie das Event); hat ein anderes Gerät die Liste inzwischen geändert, wiederholt
 die Seite die Änderung auf der neuen Liste, so gehen gleichzeitige Einträge nicht verloren.
 Format: `karaokeToJson` in `src/karaoke/karaoke.cpp`.
