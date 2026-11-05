@@ -8,8 +8,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Abfahrtstafel">
 <style>
-:root{--bg:#f6f4f1;--card:#fff;--fg:#222;--muted:#6b6560;--line:#e2ddd6;--accent:#b4560a;--led:#ff7800;--ledoff:#2a2420;--panel:#120f0c}
-@media (prefers-color-scheme:dark){:root{--bg:#151311;--card:#1f1c19;--fg:#eee;--muted:#a39d95;--line:#38332d;--accent:#e07a1f;color-scheme:dark}}
+:root{--err:#b3261e;--errbg:#fbeae8;--bg:#f6f4f1;--card:#fff;--fg:#222;--muted:#6b6560;--line:#e2ddd6;--accent:#b4560a;--led:#ff7800;--ledoff:#2a2420;--panel:#120f0c}
+@media (prefers-color-scheme:dark){:root{--bg:#151311;--card:#1f1c19;--fg:#eee;--muted:#a39d95;--line:#38332d;--accent:#e07a1f;--err:#ff8a80;--errbg:#3a1f1c;color-scheme:dark}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,system-ui,sans-serif;padding:16px 16px 90px}
@@ -21,7 +21,14 @@ h3{font-size:15px;margin:16px 0 4px}
 .status{color:var(--muted);font-size:13px;margin-bottom:10px}
 /* tabs: one link per tab, the page shows the one in the address (#zeitplan);
    an event has no tab of its own but a page below "Jetzt" (#event), opened from its card */
-.tabs{position:sticky;top:0;z-index:2;display:flex;gap:4px;background:var(--bg);padding:6px 0 10px;margin-bottom:4px;overflow-x:auto}
+.top{position:sticky;top:0;z-index:2;background:var(--bg);margin-bottom:4px}
+.tabs{display:flex;gap:4px;padding:6px 0 10px;overflow-x:auto}
+/* the board does not answer: a banner below the tabs, the live buttons dimmed */
+.offline{background:var(--errbg);color:var(--err);border:1px solid currentColor;border-radius:8px;padding:8px 12px;font-size:14px;margin-bottom:10px}
+body.unreachable .act button,body.unreachable .mode .pick,body.unreachable #kaState button,body.unreachable #raceFiesta,body.unreachable #goalTest,body.unreachable #hsvTest{opacity:.45}
+/* an error right below what was tapped */
+.err{color:var(--err);font-size:13px;font-weight:600;margin:4px 2px 0}
+button[aria-busy]{cursor:progress}
 .tabs a{flex:1;text-align:center;white-space:nowrap;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;text-decoration:none;font-size:14px}
 .tabs a.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 .tabs a.dirty::after,a.more.dirty::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-left:5px;vertical-align:2px}
@@ -215,9 +222,12 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <main>
 <h1>Abfahrtstafel</h1>
 <div class="status" id="status">Lade ...</div>
+<div class="top">
 <nav class="tabs" id="tabs">
 <a href="#jetzt">Jetzt</a><a href="#tafel">Tafel</a><a href="#zeitplan">Zeitplan</a><a href="#technik">Technik</a>
 </nav>
+<div class="offline" id="offline" role="status" hidden><b>Tafel nicht erreichbar.</b> Die Seite versucht es weiter …</div>
+</div>
 
 <div class="tab" id="t-jetzt">
 <section>
@@ -475,6 +485,16 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 
 <script>
 const $=id=>document.getElementById(id);
+// an error in plain words: no connection, the board busy, or what the board said (German already)
+function errText(e){
+  const m=e&&e.message||'';
+  if(e instanceof TypeError)return 'Tafel nicht erreichbar. Bitte gleich nochmal versuchen.';
+  if(e instanceof SyntaxError)return 'Unerwartete Antwort der Tafel. Bitte nochmal versuchen.';
+  if(/out of memory/i.test(m))return 'Die Tafel ist gerade beschäftigt. Bitte gleich nochmal versuchen.';
+  if(/not found/i.test(m))return 'Das kennt die Tafel nicht (neue Firmware?). Bitte die Seite neu laden.';
+  if(/^HTTP \d+$/.test(m)||!m)return 'Die Tafel hat abgelehnt. Bitte nochmal versuchen.';
+  return m;
+}
 const DAYS=['Mo','Di','Mi','Do','Fr','Sa','So'],ALL_DAYS=127;
 const MAX_PROMOS=20,MAX_DIM=4,MAX_ICONS=8,IW=12,IH=9;
 const PROMO_INTERVAL_S=75;  // config.h, for switching promos back on
@@ -721,7 +741,7 @@ function promoBody(p,i,upd){
     else b.append(tf);
   }else b.append(tf);
   b.append(el('div',{className:'field'},
-    el('button',{className:'del',textContent:'Promo löschen',onclick:()=>{S.promos.splice(i,1);renderPromos()}})));
+    el('button',{className:'del',textContent:'Promo löschen',onclick:()=>{if(!confirm(`Promo „${p.text||'ohne Text'}“ löschen?`))return;S.promos.splice(i,1);renderPromos()}})));
   return b;
 }
 function renderPromos(){
@@ -924,7 +944,7 @@ async function save(force){
     apply(await r.json());
     $('msg').textContent='Gespeichert ✓';
     msgTimer=setTimeout(()=>$('msg').textContent='',3000);
-  }catch(e){$('msg').textContent='Fehler: '+e.message;renderDim()}
+  }catch(e){$('msg').textContent=errText(e);renderDim()}
 }
 $('save').onclick=()=>save();
 $('newFwReload').onclick=()=>location.reload();  // still asks if there are changes
@@ -932,7 +952,7 @@ $('force').onclick=()=>save(true);
 $('reload').onclick=()=>{
   if(dirty()&&!confirm('Deine nicht gespeicherten Änderungen gehen verloren.'))return;
   $('msg').textContent='';
-  load().catch(e=>$('msg').textContent='Laden fehlgeschlagen: '+e.message);
+  load().catch(e=>$('msg').textContent='Laden fehlgeschlagen: '+errText(e));
 };
 
 async function status(){
@@ -955,8 +975,15 @@ async function status(){
     sync(s.rev);
     EV.sync(s.eventRev);
     KA.sync(s.karaokeRev);
-  }catch(e){$('status').textContent='Tafel nicht erreichbar'}
+    fails=0;setOffline(false);
+  }catch(e){
+    // the board answers one request at a time, so one miss may just mean busy
+    if(++fails>=2){setOffline(true);$('status').textContent='Tafel nicht erreichbar'}
+    clearTimeout(retryTimer);retryTimer=setTimeout(status,fails<2?3000:5000);
+  }
 }
+let fails=0,retryTimer=0;
+function setOffline(on){$('offline').hidden=!on;document.body.classList.toggle('unreachable',on)}
 // A ticker's match as the board knows it (only while that ticker is on)
 function renderMatch(id,m){
   const box=$(id);
@@ -970,8 +997,8 @@ function renderMatch(id,m){
     final:()=>'Endstand: '+score}[m.phase];
   box.textContent=text?text():'Gerade kein Spiel in Sicht.';
 }
-$('goalTest').onclick=()=>act(()=>post('/api/goal/test'));
-$('hsvTest').onclick=()=>act(()=>post('/api/goal/test?team=hsv'));
+$('goalTest').onclick=e=>act(()=>post('/api/goal/test'),e.currentTarget);
+$('hsvTest').onclick=e=>act(()=>post('/api/goal/test?team=hsv'),e.currentTarget);
 
 // What the board shows: the departures, the event or the karaoke list
 // ('dep', 'event', 'karaoke'), switched at once (no saving). A race only
@@ -1005,35 +1032,54 @@ function renderModes(){
 }
 async function post(path,body){
   const r=await fetch(path,{method:'POST',...body&&{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}});
-  if(!r.ok)throw new Error(await r.text());
+  if(!r.ok)throw new Error(await r.text()||'HTTP '+r.status);
   return r;
 }
-// one request after the other; errors go to the save bar
-async function act(f){
+// one request after the other: the tapped button shows it is busy,
+// an error appears right below its card (or row)
+async function act(f,btn){
   if(switching)return;
   switching=true;
-  try{await f()}catch(e){$('msg').textContent='Fehler: '+e.message}
+  const box=btn&&btn.closest('.show,.mode,#kaState,.row');
+  let label='';
+  if(btn){
+    btn.disabled=true;btn.setAttribute('aria-busy','true');
+    if(btn.classList.contains('pick'))box.querySelector('em').textContent='schalte um …';
+    else{label=btn.textContent;btn.style.minWidth=btn.offsetWidth+'px';btn.textContent='Moment …'}
+  }
+  let err='';
+  try{await f()}catch(e){err=errText(e)}
+  if(btn){btn.disabled=false;btn.removeAttribute('aria-busy');if(label){btn.textContent=label;btn.style.minWidth=''}}
   switching=false;
+  showErr(box,err);
   renderModes();
 }
-function pick(m){
+function showErr(box,text){
+  if(!box){if(text)$('msg').textContent=text;return}
+  let p=box._err;
+  if(!text){if(p)p.remove();box._err=null;return}
+  if(!p||!p.isConnected){p=box._err=el('p',{className:'err'});p.setAttribute('role','alert');box.after(p)}
+  p.textContent=text;
+  clearTimeout(p._t);p._t=setTimeout(()=>showErr(box,''),15000);  // old news after a while
+}
+function pick(m,btn){
   if(m===shown)return;
   if(m==='event'&&EV.dirty()&&!confirm('Im Event gibt es ungespeicherte Änderungen. Die Tafel zeigt zunächst den gespeicherten Stand. Trotzdem einschalten?'))return;
   act(async()=>{
     const e=await (await post('/api/event/on',{on:m!=='dep',karaoke:m==='karaoke'})).json();
     shown=!e.on?'dep':e.karaoke?'karaoke':'event';
-  });
+  },btn);
 }
-$('mDep').querySelector('.pick').onclick=()=>pick('dep');
-$('mEvent').querySelector('.pick').onclick=()=>pick('event');
-$('mKaraoke').querySelector('.pick').onclick=()=>pick('karaoke');
-$('raceStart').onclick=()=>act(async()=>{await post('/api/race');raceOn=true});
-$('raceFiesta').onclick=()=>act(async()=>{await post('/api/race?fiesta=1');raceOn=true});
-$('raceStop').onclick=()=>act(async()=>{await post('/api/race/stop');raceOn=false});
-$('bouncerStart').onclick=()=>act(async()=>{await post('/api/rausschmeisser');bouncerOn=true;lastRoundOn=false});
-$('lastRoundStart').onclick=()=>act(async()=>{await post('/api/letzterunde');lastRoundOn=true});
-$('lastRoundStop').onclick=()=>act(async()=>{await post('/api/letzterunde/stop');lastRoundOn=false});
-$('bouncerStop').onclick=()=>act(async()=>{await post('/api/rausschmeisser/stop');bouncerOn=false});
+$('mDep').querySelector('.pick').onclick=e=>pick('dep',e.currentTarget);
+$('mEvent').querySelector('.pick').onclick=e=>pick('event',e.currentTarget);
+$('mKaraoke').querySelector('.pick').onclick=e=>pick('karaoke',e.currentTarget);
+$('raceStart').onclick=e=>act(async()=>{await post('/api/race');raceOn=true},e.currentTarget);
+$('raceFiesta').onclick=e=>act(async()=>{await post('/api/race?fiesta=1');raceOn=true},e.currentTarget);
+$('raceStop').onclick=e=>act(async()=>{await post('/api/race/stop');raceOn=false},e.currentTarget);
+$('bouncerStart').onclick=e=>act(async()=>{await post('/api/rausschmeisser');bouncerOn=true;lastRoundOn=false},e.currentTarget);
+$('lastRoundStart').onclick=e=>act(async()=>{await post('/api/letzterunde');lastRoundOn=true},e.currentTarget);
+$('lastRoundStop').onclick=e=>act(async()=>{await post('/api/letzterunde/stop');lastRoundOn=false},e.currentTarget);
+$('bouncerStop').onclick=e=>act(async()=>{await post('/api/rausschmeisser/stop');bouncerOn=false},e.currentTarget);
 // waits for the board to come back after a restart, then reloads the page
 async function afterRestart(msg){
   const t0=Date.now();
@@ -1048,7 +1094,7 @@ $('restart').onclick=async()=>{
   if(!confirm('Tafel jetzt neu starten? Nicht gespeicherte Änderungen gehen verloren.'))return;
   $('restart').disabled=true;$('restartMsg').textContent='Starte neu ...';
   try{const r=await fetch('/api/restart',{method:'POST'});if(!r.ok)throw new Error(await r.text())}
-  catch(e){$('restartMsg').textContent='Fehler: '+e.message;$('restart').disabled=false;return}
+  catch(e){$('restartMsg').textContent=errText(e);$('restart').disabled=false;return}
   afterRestart($('restartMsg'));
 };
 $('wifiSave').onclick=async()=>{
@@ -1057,7 +1103,7 @@ $('wifiSave').onclick=async()=>{
   if(!confirm('Tafel mit „'+ssid+'“ verbinden und neu starten? Nicht gespeicherte Änderungen gehen verloren.'))return;
   $('wifiSave').disabled=true;$('wifiMsg').textContent='Speichere und starte neu ...';
   try{const r=await fetch('/api/wifi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ssid,pass})});if(!r.ok)throw new Error(await r.text())}
-  catch(e){$('wifiMsg').textContent='Fehler: '+e.message;$('wifiSave').disabled=false;return}
+  catch(e){$('wifiMsg').textContent=errText(e);$('wifiSave').disabled=false;return}
   $('wifiMsg').textContent='Gespeichert, Tafel verbindet sich neu. Ist das neue WLAN ein anderes, ist die Seite erst wieder erreichbar, wenn dieses Gerät auch darin ist.';
   afterRestart($('wifiMsg'));
 };
@@ -1135,13 +1181,14 @@ function chips(opts,cur,pick){
 // After a change it plays for PLAY_MS (frames as fast as the board answers,
 // at most every FRAME_MS), then stops to spare the board; ▶ plays again.
 const PLAY_MS=20000,FRAME_MS=150;
-let pvTimer=0,pvBusy=false,pvAgain=false,playFrom=0,playing=false,nextFrame=0;
+let visible=false,pvTimer=0,pvBusy=false,pvAgain=false,playFrom=0,playing=false,nextFrame=0;
 function preview(){clearTimeout(pvTimer);pvTimer=setTimeout(()=>{startPlay();drawPreview()},250)}
 function startPlay(){playFrom=performance.now();setPlaying(true)}
 function setPlaying(on){playing=on;$('play').textContent=on?'⏸ Anhalten':'▶ Abspielen'}
 $('play').onclick=()=>{if(playing)setPlaying(false);else{startPlay();drawPreview()}};
 async function drawPreview(){
   clearTimeout(nextFrame);  // one chain of frames only
+  if(!visible){setPlaying(false);return}  // nobody looks: don't ask the board
   if(pvBusy){pvAgain=true;return}
   const sc=S&&S.scenes[open];
   $('boardCap').textContent=sc?`Szene ${open+1}: ${sc.name||'ohne Namen'} · so zeigt sie die Tafel`:'Keine Szene';
@@ -1203,7 +1250,7 @@ $('test').onclick=async()=>{
     if(!r.ok)throw new Error(await r.text());
     $('testMsg').textContent='Die Tafel zeigt die Szene, danach wieder wie vorher.';
     testEnd=Date.now()+TEST_S*1000;clearInterval(testTimer);testTimer=setInterval(showTest,1000);showTest();
-  }catch(e){$('testMsg').textContent='Fehler: '+e.message}
+  }catch(e){$('testMsg').textContent=errText(e)}
 };
 
 // ---- scenes ----
@@ -1388,7 +1435,7 @@ async function openEditor(id){
       if(!r.ok)throw new Error(await r.text());
       const all=new Uint16Array(await r.arrayBuffer());
       frames=[];for(let i=0;i<info.frames;i++)frames.push(all.slice(i*W*H,(i+1)*W*H));
-    }catch(e){alert('Bild laden fehlgeschlagen: '+e.message);return}
+    }catch(e){alert('Bild laden fehlgeschlagen: '+errText(e));return}
   }
   const narrow=innerWidth<600;  // on a phone the whole board is too small to draw on
   ED={id:info?id:-1,name:info?info.name:'',delay:info?info.delayMs:300,frames,cur:0,tool:'pen',color:'#ff7800',
@@ -1714,7 +1761,7 @@ $('edSave').onclick=async()=>{
     ED.id=IM.id;ED.dirty=false;thumbs[ED.id]=ED.frames[0].slice();markTabs();
     $('edMsg').textContent='Gespeichert ✓';
     renderEditor();renderThumbs();if(S)renderScenes();preview();
-  }catch(e){$('edMsg').textContent='Fehler: '+e.message;$('edSave').disabled=false}
+  }catch(e){$('edMsg').textContent=errText(e);$('edSave').disabled=false}
 };
 $('edClose').onclick=()=>{
   if(ED.dirty&&!confirm('Das Bild hat ungespeicherte Änderungen. Verwerfen?'))return;
@@ -1734,7 +1781,7 @@ $('edDelete').onclick=async()=>{
     if(!dirty())apply(s);
     else{S.rev=s.rev;srv=content(s);S.scenes.forEach(sc=>{if(sc.img===id)sc.img=-1})}
     ED=null;$('imgEditor').hidden=true;renderThumbs();renderScenes();preview();
-  }catch(e){$('edMsg').textContent='Fehler: '+e.message}
+  }catch(e){$('edMsg').textContent=errText(e)}
 };
 
 // ---- on or off: switched on "Jetzt", here only shown ----
@@ -1763,7 +1810,7 @@ function apply(s){
   srv=content(s);S=s;staleRev='';
   if(open>=S.scenes.length)open=S.scenes.length-1;
   setBright(S.brightnessPct);renderMode();renderScenes();
-  base=JSON.stringify(collect());$('evStale').hidden=true;updateSave();preview();
+  base=JSON.stringify(collect());$('evStale').hidden=true;updateSave();clearTimeout(pvTimer);pvTimer=setTimeout(drawPreview,250);
 }
 async function getEvent(){
   const r=await fetch('/api/event',{cache:'no-store'});
@@ -1794,25 +1841,26 @@ async function save(force){
     apply(await r.json());
     $('evMsg').textContent='Gespeichert ✓';
     msgTimer=setTimeout(()=>$('evMsg').textContent='',3000);
-  }catch(e){$('evMsg').textContent='Fehler: '+e.message}
+  }catch(e){$('evMsg').textContent=errText(e)}
 }
 $('evSave').onclick=()=>save();
 $('evForce').onclick=()=>save(true);
 $('evReload').onclick=()=>{
   if(dirty()&&!confirm('Deine nicht gespeicherten Änderungen gehen verloren.'))return;
   $('evMsg').textContent='';
-  load().catch(e=>$('evMsg').textContent='Laden fehlgeschlagen: '+e.message);
+  load().catch(e=>$('evMsg').textContent='Laden fehlgeschlagen: '+errText(e));
 };
 let started=false;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setPlaying(false)});
 return {
   // the tab is opened: the event and its images are only loaded then
   show(){
+    visible=true;
     if(started){if(S)preview();return}
     started=true;
-    load().then(loadImages).catch(e=>$('evMsg').textContent='Laden fehlgeschlagen: '+e.message);
+    load().then(()=>{preview();return loadImages()}).catch(e=>$('evMsg').textContent='Laden fehlgeschlagen: '+errText(e));
   },
-  hide(){setPlaying(false)},
+  hide(){visible=false;setPlaying(false)},
   sync,
   dirty:()=>dirty()||!!(ED&&ED.dirty),
   // what the board shows: 'dep', 'event' or 'karaoke'
@@ -1851,7 +1899,7 @@ function change(f){
       apply(await r.json());msg('');return true;
     }
     throw new Error('die Liste ändert sich gerade ständig, bitte nochmal');
-  }).catch(e=>{msg('Fehler: '+e.message);render();return false});
+  }).catch(e=>{msg(errText(e));render();return false});
   return queue;  // true once saved
 }
 function apply(k){K=k;max=k.max||max;render();play()}
@@ -1939,7 +1987,7 @@ async function frame(){
 function renderState(){
   $('kaState').hidden=false;
   $('kaState').replaceChildren(...(shownNow==='karaoke'?['Die Tafel zeigt gerade die Liste.']
-    :['Die Liste ist gerade nicht auf der Tafel.',el('button',{className:'primary',textContent:'Jetzt zeigen',onclick:()=>pick('karaoke')})]));
+    :['Die Liste ist gerade nicht auf der Tafel.',el('button',{className:'primary',textContent:'Jetzt zeigen',onclick:e=>pick('karaoke',e.currentTarget)})]));
 }
 let started=false;
 return {
@@ -1947,7 +1995,7 @@ return {
     visible=true;renderState();
     if(started){play();return}
     started=true;
-    get().then(apply).catch(e=>msg('Laden fehlgeschlagen: '+e.message));
+    get().then(apply).catch(e=>msg('Laden fehlgeschlagen: '+errText(e)));
   },
   hide(){visible=false;clearTimeout(frameTimer)},
   // changed on another device: take it over, unless something is being typed in the list
@@ -1983,7 +2031,7 @@ addEventListener('hashchange',showTab);
 window.addEventListener('beforeunload',e=>{if(!leaving&&(dirty()||EV.dirty()))e.preventDefault()});
 
 showTab();
-load().catch(e=>$('msg').textContent='Laden fehlgeschlagen: '+e.message);
+load().catch(e=>$('msg').textContent='Laden fehlgeschlagen: '+errText(e));
 // back in the foreground (also from the back/forward cache): update at once
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)status()});
 window.addEventListener('pageshow',e=>{if(e.persisted)status()});
