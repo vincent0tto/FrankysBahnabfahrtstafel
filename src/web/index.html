@@ -8,8 +8,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Abfahrtstafel">
 <style>
-:root{--err:#b3261e;--errbg:#fbeae8;--bg:#f6f4f1;--card:#fff;--fg:#222;--muted:#6b6560;--line:#e2ddd6;--accent:#b4560a;--led:#ff7800;--ledoff:#2a2420;--panel:#120f0c}
-@media (prefers-color-scheme:dark){:root{--bg:#151311;--card:#1f1c19;--fg:#eee;--muted:#a39d95;--line:#38332d;--accent:#e07a1f;--err:#ff8a80;--errbg:#3a1f1c;color-scheme:dark}}
+:root{--err:#b3261e;--errbg:#fbeae8;--bg:#f6f4f1;--card:#fff;--fg:#222;--muted:#6b6560;--line:#e2ddd6;--accent:#a84f08;--on-accent:#fff;--led:#ff7800;--ledoff:#2a2420;--panel:#120f0c}
+@media (prefers-color-scheme:dark){:root{--bg:#151311;--card:#1f1c19;--fg:#eee;--muted:#a39d95;--line:#38332d;--accent:#e07a1f;--on-accent:#151311;--err:#ff8a80;--errbg:#3a1f1c;color-scheme:dark}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,system-ui,sans-serif;padding:16px 16px 90px}
@@ -30,7 +30,7 @@ body.unreachable .act button,body.unreachable .mode .pick,body.unreachable #kaSt
 .err{color:var(--err);font-size:13px;font-weight:600;margin:4px 2px 0}
 button[aria-busy]{cursor:progress}
 .tabs a{flex:1;text-align:center;white-space:nowrap;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;text-decoration:none;font-size:14px}
-.tabs a.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.tabs a.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 .tabs a.dirty::after,a.more.dirty::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-left:5px;vertical-align:2px}
 .tabs a.dirty:not(.on)::after{background:var(--accent)}
 .sub{display:flex;align-items:baseline;gap:12px;margin:0 0 10px}
@@ -43,8 +43,12 @@ section{background:var(--card);border:1px solid var(--line);border-radius:10px;p
 .row.paused input{opacity:.5}
 label{display:inline-flex;align-items:center;gap:6px}
 input,select,button{font:inherit;color:inherit}
-input[type=text],input[type=time],input[type=number],select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 7px}
-input[type=text]{flex:1;min-width:140px}
+::placeholder{color:var(--muted);opacity:1}
+/* keyboard focus: always visible, also inside the segments */
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg button:focus-visible{outline-offset:-4px}
+input[type=text],input[type=password],input[type=time],input[type=number],select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 7px}
+input[type=text],input[type=password]{flex:1;min-width:140px}
 input[type=number]{width:80px}
 input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
@@ -53,13 +57,14 @@ input:disabled,select:disabled{opacity:.6}
 button{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
 button:disabled{opacity:.5;cursor:default}
 button.add{margin-top:8px}
-button.del{color:#c0392b}
-button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.del{color:var(--err)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 .val{width:48px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
-.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;width:100%;max-width:520px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;width:100%;max-width:520px}
 .seg button{flex:1;border:0;border-radius:0;border-left:1px solid var(--line);padding:7px 6px;font-size:14px}
-.seg button:first-child{border-left:0}
-.seg button.on{background:var(--accent);color:#fff;font-weight:600;opacity:1}
+.seg button:first-child{border-left:0;border-radius:7px 0 0 7px}
+.seg button:last-child{border-radius:0 7px 7px 0}
+.seg button.on{background:var(--accent);color:var(--on-accent);font-weight:600;opacity:1}
 .field{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:5px 0}
 .flabel{width:96px;color:var(--muted);font-size:13px}
 .fctl{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;flex:1;min-width:200px}
@@ -106,6 +111,7 @@ body[data-tab=jetzt] footer:not(:has(#save:enabled,#msg:not(:empty),#stale:not([
 .promo{border-top:1px solid var(--line);padding:5px 0}
 .promo:first-child{border-top:0}
 .phead{display:flex;gap:8px;align-items:center}
+.tick{justify-content:center;min-width:44px;min-height:44px;margin:-6px -8px -6px -11px;cursor:pointer}
 .pv{flex:1;min-width:0;cursor:pointer}
 .promo.off .pv{opacity:.4}
 .pinfo{flex:none;width:76px;color:var(--muted);font-size:12px;line-height:1.2;white-space:pre-line}
@@ -126,7 +132,7 @@ canvas.icon{background:var(--panel);border-radius:4px;image-rendering:pixelated;
 .editor div.on{background:var(--led)}
 .days{display:inline-flex;gap:3px}
 .days button{padding:3px 0;width:30px;font-size:13px}
-.days button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.days button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 /* Zeitplan */
 .tl{position:relative;height:30px;border-radius:6px;border:1px solid var(--line);overflow:hidden}
 .tl span{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:12px;overflow:hidden;white-space:nowrap}
@@ -140,7 +146,7 @@ canvas.icon{background:var(--panel);border-radius:4px;image-rendering:pixelated;
 .night input[type=checkbox]{flex:none}
 .night .grp{flex-wrap:wrap}
 .night.today label{font-weight:600}
-.badge{font-size:11px;font-weight:600;color:#fff;background:var(--accent);border-radius:4px;padding:1px 5px;margin-left:8px;white-space:nowrap}
+.badge{font-size:11px;font-weight:600;color:var(--on-accent);background:var(--accent);border-radius:4px;padding:1px 5px;margin-left:8px;white-space:nowrap}
 .night .muted{color:var(--muted);font-size:13px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .paused .pnote{color:var(--muted);font-size:13px;width:100%}
@@ -166,7 +172,7 @@ canvas.board{display:block;width:100%;aspect-ratio:3/1;background:var(--panel);b
 .sw.rainbow{background:conic-gradient(#ff4040,#ffb000,#ffe600,#4be04b,#29c6ff,#8a5bff,#ff3bd0,#ff4040)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{border-radius:16px;padding:5px 12px}
-.chips button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.chips button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 .pvbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .pvbar .cap{flex:1;margin:0;min-width:180px}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
@@ -195,7 +201,7 @@ canvas.board{display:block;width:100%;aspect-ratio:3/1;background:var(--panel);b
 .ka input[type=text]{min-width:90px}
 .ka .kn{flex:2}.ka .ks{flex:3}
 .ka button{padding:5px 9px}
-.ka button.done{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.ka button.done{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 .kadd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .kadd input[type=text]{min-width:120px}
 .kadd .kn{flex:2}.kadd .ks{flex:3}
@@ -204,6 +210,17 @@ canvas.board{display:block;width:100%;aspect-ratio:3/1;background:var(--panel);b
 #kaNext{display:block;width:100%;padding:14px 12px;font-size:18px;line-height:1.3}
 #kaNext small{display:block;font-size:14px;font-weight:400;opacity:.9}
 @media (max-width:560px){.ka .ks{order:1;flex-basis:100%;margin-left:28px}}
+/* touch: targets of about 44px; the desktop stays compact */
+@media (pointer:coarse){
+  button,.tabs a,.extra button{min-height:44px}
+  button{min-width:44px}
+  .sw,.pal .sw{min-height:0}
+  .days button{width:40px;min-height:40px}
+  .chev{width:44px}
+  input[type=checkbox]{width:22px;height:22px}
+  input[type=text],input[type=time],input[type=number],input[type=password],select{min-height:40px}
+  input[type=range]{min-height:32px}
+}
 /* Technik */
 #log{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;margin:0 0 8px;max-height:60vh;overflow:auto;font:12px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all}
 /* narrow: times and ⏸ ✕ on top, the slider below at full width */
@@ -211,7 +228,7 @@ canvas.board{display:block;width:100%;aspect-ratio:3/1;background:var(--panel);b
 /* the save bar of the open tab: the settings, or on "Event" the event */
 footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px}
 .bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center}
-footer button{background:var(--accent);border-color:var(--accent);color:#fff;padding:8px 22px;font-weight:600}
+footer button{background:var(--accent);border-color:var(--accent);color:var(--on-accent);padding:8px 22px;font-weight:600}
 footer button:disabled{background:var(--bg);border-color:var(--line);color:var(--muted);font-weight:400;opacity:1}
 .stale{width:100%;text-align:center;font-size:14px}
 .stale button{background:var(--bg);border-color:var(--line);color:inherit;padding:5px 10px;font-weight:400;margin:2px}
@@ -364,7 +381,7 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 </section>
 <section>
 <h2>Helligkeit</h2>
-<div class="row"><span class="lbl">Normal</span><input type="range" min="1" max="100" id="bright"><span class="val" id="brightVal"></span><button id="brightReset" title="auf den Standardwert setzen">↺</button></div>
+<div class="row"><label class="lbl" for="bright">Normal</label><input type="range" min="1" max="100" id="bright"><span class="val" id="brightVal"></span><button id="brightReset" title="auf den Standardwert setzen" aria-label="auf den Standardwert setzen">↺</button></div>
 <h3>Zeitfenster</h3>
 <div class="hint">Zu diesen Zeiten gilt eine andere Helligkeit, jeden Tag (überschneiden sich zwei, gilt das obere). Aussetzen gilt sofort, nur für heute bzw. das nächste Mal.</div>
 <div id="dim"></div>
@@ -457,8 +474,9 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <h2>WLAN</h2>
 <div class="hint">Verbunden mit <b id="ssidNow">?</b>, Empfang <span id="signal">?</span>.</div>
 <div class="hint">Nach dem Speichern startet die Tafel neu. Klappt die Verbindung nicht (z. B. Tippfehler), nimmt sie nach etwa einer Minute wieder das bisherige WLAN.</div>
-<div class="row"><input type="text" id="ssid" maxlength="32" placeholder="WLAN-Name" autocomplete="off" autocapitalize="off">
-<input type="text" id="pass" maxlength="63" placeholder="Passwort" autocomplete="off" autocapitalize="off" spellcheck="false">
+<div class="row"><input type="text" id="ssid" maxlength="32" placeholder="WLAN-Name" aria-label="WLAN-Name" autocomplete="off" autocapitalize="off">
+<input type="password" id="pass" maxlength="63" placeholder="Passwort" aria-label="WLAN-Passwort" autocomplete="new-password" autocapitalize="off" spellcheck="false">
+<label><input type="checkbox" id="passShow">zeigen</label>
 <button id="wifiSave">WLAN speichern</button></div>
 <span id="wifiMsg" class="hint"></span>
 </section>
@@ -513,9 +531,13 @@ let base='',srv='',staleRev='';
 function el(tag,props={},...kids){const e=document.createElement(tag);Object.assign(e,props);for(const k of kids)e.append(k);return e}
 function time(v){return v==='24:00'?'00:00':v}
 function seg(opts,cur,pick){
-  return el('div',{className:'seg'},...opts.map(([v,t])=>el('button',{type:'button',textContent:t,className:v===cur?'on':'',onclick:()=>pick(v)})));
+  return el('div',{className:'seg'},...opts.map(([v,t])=>el('button',{type:'button',textContent:t,className:v===cur?'on':'',ariaPressed:String(v===cur),onclick:()=>pick(v)})));
 }
-function field(label,...kids){return el('div',{className:'field'},el('span',{className:'flabel',textContent:label}),el('div',{className:'fctl'},...kids))}
+function field(label,...kids){
+  const c=kids.find(k=>k instanceof Element&&k.matches('input,select')&&!k.ariaLabel&&!k.title);
+  if(c)c.ariaLabel=label;  // a screen reader names the control like the label on the left
+  return el('div',{className:'field'},el('span',{className:'flabel',textContent:label}),el('div',{className:'fctl'},...kids));
+}
 function iconRows(tag){
   const p=S.presetIcons.find(i=>i.tag===tag);
   if(p)return p.rows.map(r=>[...r].map(c=>c==='#'));
@@ -611,8 +633,8 @@ function renderOff(){
   const row=(label,n,set,badge)=>el('div',{className:'night'+(badge?' today':'')},
     el('label',{},el('input',{type:'checkbox',checked:n.on,onchange:e=>set({on:e.target.checked})}),label),
     el('span',{},n.on?el('span',{className:'grp'},
-        el('input',{type:'time',value:time(n.from),'aria-label':label+' von',onchange:e=>{if(e.target.value)set({from:e.target.value})}}),'bis',
-        el('input',{type:'time',value:time(n.to),'aria-label':label+' bis',onchange:e=>{if(e.target.value)set({to:e.target.value})}}))
+        el('input',{type:'time',value:time(n.from),ariaLabel:label+' von',onchange:e=>{if(e.target.value)set({from:e.target.value})}}),'bis',
+        el('input',{type:'time',value:time(n.to),ariaLabel:label+' bis',onchange:e=>{if(e.target.value)set({to:e.target.value})}}))
       :el('span',{className:'muted',textContent:'Panel bleibt an'}),
       badge?el('span',{className:'badge',textContent:'heute Nacht'}):''));
   if(!offPer){
@@ -630,14 +652,14 @@ function renderDim(){
   const isPaused=d=>!!d.skip&&d.from!==d.to&&d.skip===nextStart(d);
   S.dim.forEach((d,i)=>{
     const val=el('span',{className:'val',textContent:d.pct+' %'});
-    const r=el('input',{type:'range',min:1,max:100,value:d.pct,oninput:e=>{d.pct=+e.target.value;val.textContent=d.pct+' %'}});
+    const r=el('input',{type:'range',min:1,max:100,value:d.pct,ariaLabel:'Helligkeit '+(i+1)+'. Zeitfenster',oninput:e=>{d.pct=+e.target.value;val.textContent=d.pct+' %'}});
     const paused=isPaused(d);
     box.append(el('div',{className:'row'+(paused?' paused':'')},
-      el('span',{className:'grp'},el('input',{type:'time',value:time(d.from),onchange:e=>d.from=e.target.value}),'bis',
-        el('input',{type:'time',value:time(d.to),onchange:e=>d.to=e.target.value})),r,val,
-      el('button',{textContent:paused?'▶':'⏸',title:paused?'wieder aktivieren':'einmal aussetzen (heute bzw. das nächste Mal)',
+      el('span',{className:'grp'},el('input',{type:'time',value:time(d.from),ariaLabel:(i+1)+'. Zeitfenster von',onchange:e=>d.from=e.target.value}),'bis',
+        el('input',{type:'time',value:time(d.to),ariaLabel:(i+1)+'. Zeitfenster bis',onchange:e=>d.to=e.target.value})),r,val,
+      el('button',{textContent:paused?'▶':'⏸',title:paused?'wieder aktivieren':'einmal aussetzen (heute bzw. das nächste Mal)',ariaLabel:paused?'wieder aktivieren':'einmal aussetzen',
         onclick:()=>{if(paused)delete d.skip;else d.skip=nextStart(d);save()}}),
-      el('button',{className:'del',textContent:'✕',title:'Zeitfenster löschen',onclick:()=>{S.dim.splice(i,1);renderDim()}}),
+      el('button',{className:'del',textContent:'✕',title:'Zeitfenster löschen',ariaLabel:'Zeitfenster löschen',onclick:()=>{S.dim.splice(i,1);renderDim()}}),
       paused?el('div',{className:'pnote',textContent:'Einmal ausgesetzt, danach gilt das Zeitfenster wieder.'}):''));
   });
   $('addDim').disabled=S.dim.length>=MAX_DIM;
@@ -727,7 +749,7 @@ function promoBody(p,i,upd){
   const days=el('span',{className:'days'});
   DAYS.forEach((n,d)=>{
     const btn=el('button',{textContent:n,title:'an diesem Wochentag anzeigen'});
-    const show=()=>btn.classList.toggle('on',!!((p.days??ALL_DAYS)&1<<d));show();
+    const show=()=>{const on=!!((p.days??ALL_DAYS)&1<<d);btn.classList.toggle('on',on);btn.ariaPressed=String(on)};show();
     btn.onclick=()=>{const v=(p.days??ALL_DAYS)^1<<d;if(v){p.days=v;show();upd()}};
     days.append(btn);
   });
@@ -755,8 +777,8 @@ function renderPromos(){
     const pv=el('div',{className:'pv',title:p._open?'zuklappen':'bearbeiten',onclick:toggle}),info=el('span',{className:'pinfo'});
     const upd=()=>{pv.replaceChildren(ledPreview(p));info.textContent=promoInfo(p)};upd();
     card.append(el('div',{className:'phead'},
-      el('input',{type:'checkbox',checked:p.on,title:'anzeigen',onchange:e=>{p.on=e.target.checked;card.classList.toggle('off',!p.on);upd()}}),
-      pv,info,el('button',{className:'chev',textContent:p._open?'▴':'▾',title:p._open?'zuklappen':'bearbeiten',onclick:toggle})));
+      el('label',{className:'tick'},el('input',{type:'checkbox',checked:p.on,title:'anzeigen',ariaLabel:'Promo anzeigen: '+(p.text||'ohne Text'),onchange:e=>{p.on=e.target.checked;card.classList.toggle('off',!p.on);upd()}})),
+      pv,info,el('button',{className:'chev',textContent:p._open?'▴':'▾',title:p._open?'zuklappen':'bearbeiten',ariaLabel:(p._open?'Zuklappen: ':'Bearbeiten: ')+(p.text||'Promo'),ariaExpanded:String(!!p._open),onclick:toggle})));
     if(p._open)card.append(promoBody(p,i,upd));
     box.append(card);
   });
@@ -848,6 +870,7 @@ $('addPromo').onclick=()=>{S.promos.push({on:true,icon:'',text:'',right:'',_open
 $('addDim').onclick=()=>{S.dim.push({from:'22:00',to:'06:00',pct:20});renderDim()};
 function setBright(v){S.brightnessPct=v;$('bright').value=v;$('brightVal').textContent=v+' %'}
 $('bright').oninput=e=>setBright(+e.target.value);
+$('passShow').onchange=e=>$('pass').type=e.target.checked?'text':'password';
 $('brightReset').onclick=()=>setBright(S.brightnessDefaultPct);
 
 for(const k of ['animChance','animChanceBus'])$(k).oninput=e=>S[k]=+e.target.value;
@@ -1076,6 +1099,12 @@ function pick(m,btn){
     shown=!e.on?'dep':e.karaoke?'karaoke':'event';
   },btn);
 }
+// mode cards: arrow keys move between them (switching stays a tap or Enter, it changes the board)
+document.querySelector('.modes').addEventListener('keydown',e=>{
+  const k={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!k)return;
+  const all=[...document.querySelectorAll('.modes .pick')],i=all.indexOf(document.activeElement);if(i<0)return;
+  e.preventDefault();all[(i+k+all.length)%all.length].focus();
+});
 $('mDep').querySelector('.pick').onclick=e=>pick('dep',e.currentTarget);
 $('mEvent').querySelector('.pick').onclick=e=>pick('event',e.currentTarget);
 $('mKaraoke').querySelector('.pick').onclick=e=>pick('karaoke',e.currentTarget);
@@ -1180,7 +1209,7 @@ function swatches(list,cur,pick,rainbow){
   return box;
 }
 function chips(opts,cur,pick){
-  return el('div',{className:'chips'},...opts.map(([v,t])=>el('button',{type:'button',textContent:t,className:v===cur?'on':'',onclick:()=>pick(v)})));
+  return el('div',{className:'chips'},...opts.map(([v,t])=>el('button',{type:'button',textContent:t,className:v===cur?'on':'',ariaPressed:String(v===cur),onclick:()=>pick(v)})));
 }
 
 // ---- preview: the board draws the scene itself (/api/event/preview) ----
@@ -1317,7 +1346,7 @@ function renderScenes(full=true){
   S.scenes.forEach((sc,i)=>{
     const card=el('div',{className:'scene'+(i===open?' open':'')});
     card.append(el('div',{className:'shead'},chip(sc,i),
-      el('button',{textContent:i===open?'▴':'▾',ariaLabel:i===open?'zuklappen':'bearbeiten',onclick:()=>toggle(i)})));
+      el('button',{textContent:i===open?'▴':'▾',ariaLabel:(i===open?'Zuklappen: ':'Bearbeiten: ')+(sc.name||'Szene '+(i+1)),ariaExpanded:String(i===open),onclick:()=>toggle(i)})));
     if(i===open)card.append(sceneBody(sc,i));
     box.append(card);
   });
