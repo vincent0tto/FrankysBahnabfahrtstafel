@@ -73,9 +73,28 @@ button.primary{background:var(--accent);border-color:var(--accent);color:#fff;fo
 .mode .more{display:block;padding:0 12px 12px 44px}
 .show{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:2px 12px 10px}
 .show.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--card)}
-.show h3{margin-top:10px}
 a.more{font-weight:600;text-decoration:none;font-size:14px}
-.show .more{display:block;margin-top:2px}
+/* Zwischendurch: name, one line, the big button; the rest below or behind "Mehr" */
+.shows{display:flex;flex-direction:column;gap:8px}
+.act{display:flex;gap:12px;align-items:center;padding-top:10px}
+.act .what{flex:1;min-width:0}
+.act h3{margin:0}
+.act small{display:block;color:var(--muted);font-size:13px}
+.act .state{color:var(--accent);font-weight:600}
+.act .state:empty,.show.on .sum{display:none}
+.act button{flex:none;min-height:44px;padding:8px 16px;white-space:nowrap}
+.extra{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:8px}
+.extra button{min-height:36px}
+.extra summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--accent);list-style:none}
+.extra summary::-webkit-details-marker{display:none}
+.extra summary::after{content:' ▾'}
+.extra details[open]{flex-basis:100%}
+.extra details[open] summary::after{content:' ▴'}
+.extra details p{color:var(--muted);font-size:13px;margin:4px 0 0}
+/* on "Jetzt" the save bar only shows when it has something to say
+   (browsers without :has() keep showing it) */
+body[data-tab=jetzt]:not(:has(#save:enabled,#msg:not(:empty),#stale:not([hidden]),#newFw:not([hidden]))){padding-bottom:16px}
+body[data-tab=jetzt] footer:not(:has(#save:enabled,#msg:not(:empty),#stale:not([hidden]),#newFw:not([hidden]))){display:none}
 /* Tafel */
 .promo{border-top:1px solid var(--line);padding:5px 0}
 .promo:first-child{border-top:0}
@@ -203,39 +222,40 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <div class="tab" id="t-jetzt">
 <section>
 <h2>Was zeigt die Tafel?</h2>
-<div class="hint">Immer eins davon, bis du umschaltest.</div>
 <div class="modes" role="radiogroup" aria-label="Was zeigt die Tafel?">
 <div class="mode" id="mDep"><button class="pick" role="radio" aria-checked="false"><i></i><span><b>Abfahrten</b>
-<small>Die nächsten Bahnen und Busse, in der 4. Zeile auch Promos. Nachts gilt die Ruhezeit.</small></span><em></em></button></div>
+<small>Bahnen, Busse und Promos</small></span><em></em></button></div>
 <div class="mode" id="mEvent"><button class="pick" role="radio" aria-checked="false"><i></i><span><b>Event</b>
-<small>Eigene Szenen in Farbe über die ganze Tafel, bis du wieder umschaltest. Abfahrten, Promos und die Ruhezeit pausieren so lange.</small></span><em></em></button>
+<small>Eigene Szenen, ohne Ruhezeit</small></span><em></em></button>
 <a class="more" href="#event">Event bearbeiten ›</a></div>
 <div class="mode" id="mKaraoke"><button class="pick" role="radio" aria-checked="false"><i></i><span><b>Karaoke</b>
-<small>Wer als Nächstes singt: die ersten vier der Liste, jede Zeile in ihrer Farbe. Sonst wie beim Event.</small></span><em></em></button>
+<small>Wer als Nächstes singt</small></span><em></em></button>
 <a class="more" href="#karaoke">Liste bearbeiten ›</a></div>
 </div>
 </section>
 
 <section>
 <h2>Zwischendurch</h2>
-<div class="hint">Unterbricht die Tafel, danach zeigt sie wieder, was oben gewählt ist.</div>
+<div class="hint">Läuft über dem, was oben gewählt ist.</div>
+<div class="shows">
 <div class="show" id="raceCard">
-<h3>Bahnrennen</h3>
-<div class="hint">Wie das Pferderennen auf der Kirmes: 4 Bahnen, 12 Felder, wer zuerst im Ziel ist, gewinnt. Setzt auf eine Nummer! Dauert etwa eine halbe Minute. Ab und zu tanzt mittendrin ein Mexikaner mit Gitarre; mit dem Kurzbefehl auf dem iPad läuft dazu „Fiesta Mexicana“.</div>
-<div class="row"><button class="primary" id="raceStart">▶ Rennen starten</button><button id="raceFiesta">🌮 Mit Mexikaner</button><button id="raceStop" hidden>Abbrechen</button><span class="hint" id="raceText" style="margin:0"></span></div>
-<a class="more" href="#mexikaner">Mexikaner einstellen ›</a>
+<div class="act"><div class="what"><h3>Bahnrennen</h3><small class="sum">Wie auf der Kirmes, etwa 30 s</small><small class="state" id="raceText"></small></div>
+<button class="primary" id="raceStart">▶ Starten</button><button id="raceStop" hidden>Abbrechen</button></div>
+<div class="extra"><button id="raceFiesta">🌮 Mit Mexikaner</button><a class="more" href="#mexikaner">Mexikaner einstellen ›</a>
+<details><summary>Mehr</summary><p>Wie das Pferderennen auf der Kirmes: 4 Bahnen, 12 Felder, wer zuerst im Ziel ist, gewinnt. Setzt auf eine Nummer! Dauert etwa eine halbe Minute. Ab und zu tanzt mittendrin ein Mexikaner mit Gitarre; mit dem Kurzbefehl auf dem iPad läuft dazu „Fiesta Mexicana“.</p></details></div>
 </div>
-<div class="show" id="bouncerCard" style="margin-top:8px">
-<h3>Rausschmeißer</h3>
-<div class="hint">Zum Feierabend: Dein Text erst groß über die ganze Tafel, dann läuft er durch die 4. Zeile, statt Promos und Spielstand. Bei Event oder Karaoke zeigt die Tafel so lange wieder die Abfahrten. Bleibt bis zur Ruhezeit (dann geht auch das Event aus), bis zum Neustart oder bis „Aus“. Mit dem Kurzbefehl auf dem iPad läuft dazu das Lied.</div>
-<div class="row"><button class="primary" id="bouncerStart">▶ Anzeigen</button><button id="bouncerStop" hidden>Abbrechen</button><span class="hint" id="bouncerText" style="margin:0"></span></div>
-<a class="more" href="#rausschmeisser">Text bearbeiten ›</a>
+<div class="show" id="bouncerCard">
+<div class="act"><div class="what"><h3>Rausschmeißer</h3><small class="sum">Feierabend, bis zur Ruhezeit</small><small class="state" id="bouncerText"></small></div>
+<button class="primary" id="bouncerStart">▶ Anzeigen</button><button id="bouncerStop" hidden>Abbrechen</button></div>
+<div class="extra"><a class="more" href="#rausschmeisser">Text bearbeiten ›</a>
+<details><summary>Mehr</summary><p>Zum Feierabend: Dein Text erst groß über die ganze Tafel, dann läuft er durch die 4. Zeile, statt Promos und Spielstand. Bei Event oder Karaoke zeigt die Tafel so lange wieder die Abfahrten. Bleibt bis zur Ruhezeit (dann geht auch das Event aus), bis zum Neustart oder bis „Aus“. Mit dem Kurzbefehl auf dem iPad läuft dazu das Lied.</p></details></div>
 </div>
-<div class="show" id="lastRoundCard" style="margin-top:8px">
-<h3>Letzte Runde</h3>
-<div class="hint">Dein Text als Laufschrift im Farbwechsel so hoch wie die ganze Tafel, auch über Event und Karaoke, für ein paar Sekunden; danach zeigt die Tafel wieder, was vorher lief. Mit dem Kurzbefehl auf dem iPad läuft dazu ein Lied.</div>
-<div class="row"><button class="primary" id="lastRoundStart">▶ Anzeigen</button><button id="lastRoundStop" hidden>Abbrechen</button><span class="hint" id="lastRoundText" style="margin:0"></span></div>
-<a class="more" href="#letzterunde">Text bearbeiten ›</a>
+<div class="show" id="lastRoundCard">
+<div class="act"><div class="what"><h3>Letzte Runde</h3><small class="sum">Ein paar Sekunden über allem</small><small class="state" id="lastRoundText"></small></div>
+<button class="primary" id="lastRoundStart">▶ Anzeigen</button><button id="lastRoundStop" hidden>Abbrechen</button></div>
+<div class="extra"><a class="more" href="#letzterunde">Text bearbeiten ›</a>
+<details><summary>Mehr</summary><p>Dein Text als Laufschrift im Farbwechsel so hoch wie die ganze Tafel, auch über Event und Karaoke, für ein paar Sekunden; danach zeigt die Tafel wieder, was vorher lief. Mit dem Kurzbefehl auf dem iPad läuft dazu ein Lied.</p></details></div>
+</div>
 </div>
 </section>
 </div>
@@ -1950,6 +1970,7 @@ function showTab(){
   if(tab==='event')EV.hide();
   if(tab==='karaoke')KA.hide();
   tab=t;
+  document.body.dataset.tab=t;
   for(const d of document.querySelectorAll('.tab'))d.hidden=d.id!=='t-'+t;
   for(const a of $('tabs').children)a.classList.toggle('on',a.hash==='#'+(PARENT[t]||t));
   $('setBar').hidden=t==='event';$('evBar').hidden=t!=='event';
