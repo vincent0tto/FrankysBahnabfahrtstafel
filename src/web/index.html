@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Abfahrtstafel</title>
+<title>FRANKY'S Abfahrtstafel</title>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Abfahrtstafel">
@@ -240,7 +240,7 @@ canvas.board{display:block;width:100%;aspect-ratio:3/1;background:var(--panel);b
 }
 /* Technik */
 #log{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;margin:0 0 8px;max-height:60vh;overflow:auto;font:12px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all}
-/* narrow: times and ⏸ ✕ on top, the slider below at full width */
+/* narrow: times and ⏸︎ ✕ on top, the slider below at full width */
 @media (max-width:560px){#dim .row>button:first-of-type{margin-left:auto}#dim .row>input[type=range],#dim .val{order:1}#dim .pnote{order:2}.badge{margin-left:0}.night label{min-width:74px}.pbody{padding-left:0}.flabel{width:100%}.tabs a{padding:8px 6px}}
 /* the save bar of the open tab: the settings, or on "Event" the event */
 footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px}
@@ -254,7 +254,7 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 </head>
 <body>
 <main>
-<h1>Abfahrtstafel</h1>
+<h1>FRANKY'S Abfahrtstafel</h1>
 <div class="status" id="status">Lade ...</div>
 <div class="top">
 <nav class="tabs" id="tabs">
@@ -284,19 +284,19 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <div class="shows">
 <div class="show" id="raceCard">
 <div class="act"><div class="what"><h3>Bahnrennen</h3><small class="sum">Wie auf der Kirmes, etwa 30 s</small><small class="state" id="raceText"></small></div>
-<button class="primary" id="raceStart">▶ Starten</button><button id="raceStop" hidden>Abbrechen</button></div>
-<div class="extra"><button id="raceFiesta">🌮 Mit Mexikaner</button><a class="more" href="#mexikaner">Mexikaner einstellen ›</a>
+<button class="primary" id="raceStart">▶︎ Starten</button><button id="raceStop" hidden>Abbrechen</button></div>
+<div class="extra"><button id="raceFiesta">Mit Mexikaner</button><a class="more" href="#mexikaner">Mexikaner einstellen ›</a>
 <details><summary>Mehr</summary><p>Wie das Pferderennen auf der Kirmes: 4 Bahnen, 12 Felder, wer zuerst im Ziel ist, gewinnt. Setzt auf eine Nummer! Dauert etwa eine halbe Minute. Ab und zu tanzt mittendrin ein Mexikaner mit Gitarre; mit dem Kurzbefehl auf dem iPad läuft dazu „Fiesta Mexicana“.</p></details></div>
 </div>
 <div class="show" id="bouncerCard">
 <div class="act"><div class="what"><h3>Rausschmeißer</h3><small class="sum">Feierabend, bis zur Ruhezeit</small><small class="state" id="bouncerText"></small></div>
-<button class="primary" id="bouncerStart">▶ Anzeigen</button><button id="bouncerStop" hidden>Abbrechen</button></div>
+<button class="primary" id="bouncerStart">▶︎ Anzeigen</button><button id="bouncerStop" hidden>Abbrechen</button></div>
 <div class="extra"><a class="more" href="#rausschmeisser">Text bearbeiten ›</a>
 <details><summary>Mehr</summary><p>Zum Feierabend: Dein Text erst groß über die ganze Tafel, dann läuft er durch die 4. Zeile, statt Promos und Spielstand. Bei Event oder Karaoke zeigt die Tafel so lange wieder die Abfahrten. Bleibt bis zur Ruhezeit (dann geht auch das Event aus), bis zum Neustart oder bis „Aus“. Mit dem Kurzbefehl auf dem iPad läuft dazu das Lied.</p></details></div>
 </div>
 <div class="show" id="lastRoundCard">
 <div class="act"><div class="what"><h3>Letzte Runde</h3><small class="sum">Ein paar Sekunden über allem</small><small class="state" id="lastRoundText"></small></div>
-<button class="primary" id="lastRoundStart">▶ Anzeigen</button><button id="lastRoundStop" hidden>Abbrechen</button></div>
+<button class="primary" id="lastRoundStart">▶︎ Anzeigen</button><button id="lastRoundStop" hidden>Abbrechen</button></div>
 <div class="extra"><a class="more" href="#letzterunde">Text bearbeiten ›</a>
 <details><summary>Mehr</summary><p>Dein Text als Laufschrift im Farbwechsel so hoch wie die ganze Tafel, auch über Event und Karaoke, für ein paar Sekunden; danach zeigt die Tafel wieder, was vorher lief. Mit dem Kurzbefehl auf dem iPad läuft dazu ein Lied.</p></details></div>
 </div>
@@ -356,14 +356,14 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <div class="row"><label><input type="checkbox" id="matchOn">Ticker an</label>
 <label><input type="checkbox" id="goalAnim">bei einem Tor „TOOOR!“ über die ganze Tafel</label></div>
 <div class="note" id="matchInfo" hidden></div>
-<div class="row"><button id="goalTest">⚽ Tor testen</button><span class="hint" style="margin:0">zeigt die Animation einmal auf der Tafel (nicht im Event)</span></div>
+<div class="row"><button id="goalTest">Tor testen</button><span class="hint" style="margin:0">zeigt die Animation einmal auf der Tafel (nicht im Event)</span></div>
 </section>
 <section>
 <h2>HSV-Ticker</h2>
 <div class="hint">Kein Spielstand: nur wenn der HSV ein Tor kassiert, zeigt die ganze Tafel die Raute und „Die Raute kassiert!“ mit Feuerwerk.</div>
 <div class="row"><label><input type="checkbox" id="hsvOn">Ticker an</label></div>
 <div class="note" id="hsvInfo" hidden></div>
-<div class="row"><button id="hsvTest">🔷 Gegentor testen</button><span class="hint" style="margin:0">zeigt die Animation einmal auf der Tafel (nicht im Event)</span></div>
+<div class="row"><button id="hsvTest">Gegentor testen</button><span class="hint" style="margin:0">zeigt die Animation einmal auf der Tafel (nicht im Event)</span></div>
 </section>
 
 </div>
@@ -390,7 +390,7 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <div class="sub"><a href="#jetzt">‹ Jetzt</a><b>Mexikaner</b></div>
 <section>
 <h2>Mexikaner im Bahnrennen</h2>
-<div class="hint">Wie oft er kommt (1 = in jedem Rennen, 0 = nie; nie zusammen mit einer Entgleisung) und die Texte über ihm, erst der eine, dann der andere. Leer lassen: kein Text. Testen mit „🌮 Mit Mexikaner“ unter Jetzt.</div>
+<div class="hint">Wie oft er kommt (1 = in jedem Rennen, 0 = nie; nie zusammen mit einer Entgleisung) und die Texte über ihm, erst der eine, dann der andere. Leer lassen: kein Text. Testen mit „Mit Mexikaner“ unter Jetzt.</div>
 <div class="field"><span class="flabel">Wie oft</span><div class="fctl"><label>jedes <input type="number" min="0" max="100" id="fiestaChance">. Rennen</label></div></div>
 <div class="field"><span class="flabel">Zuerst</span><div class="fctl"><input type="text" id="fiestaText1" maxlength="20" placeholder="z. B. ¡FIESTA!"></div></div>
 <div class="field"><span class="flabel">Danach</span><div class="fctl"><input type="text" id="fiestaText2" maxlength="20" placeholder="z. B. Mexikaner-Shots!"></div></div>
@@ -426,7 +426,7 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <h2>Vorschau</h2>
 <canvas class="board" id="board" width="768" height="256"></canvas>
 <div class="pvbar"><div class="cap" id="boardCap"></div>
-<button id="play">▶ Abspielen</button><button id="test" title="zeigt die Szene 30 Sekunden auf der Tafel, ohne zu speichern">Auf der Tafel testen</button></div>
+<button id="play">▶︎ Abspielen</button><button id="test" title="zeigt die Szene 30 Sekunden auf der Tafel, ohne zu speichern">Auf der Tafel testen</button></div>
 <div class="hint" id="testMsg" style="margin:6px 0 0"></div>
 </section>
 
@@ -455,7 +455,7 @@ footer button:disabled{background:var(--bg);border-color:var(--line);color:var(-
 <div class="field"><span class="flabel">Hilfen</span><div class="fctl"><label><input type="checkbox" id="edMirror"> Spiegeln</label><label><input type="checkbox" id="edOnion"> vorheriges Einzelbild zeigen</label></div></div>
 <h3>Einzelbilder</h3>
 <div class="frames" id="edFrames"></div>
-<div class="row" style="margin-top:8px"><button id="edAddFrame">+ Kopie</button><button id="edDelFrame" class="del">Einzelbild entfernen</button><button id="edPlay">▶ Abspielen</button></div>
+<div class="row" style="margin-top:8px"><button id="edAddFrame">+ Kopie</button><button id="edDelFrame" class="del">Einzelbild entfernen</button><button id="edPlay">▶︎ Abspielen</button></div>
 <div class="row" style="margin-top:8px"><span class="flabel">Bildwechsel</span><input type="range" id="edDelay" min="50" max="2000" step="50" aria-label="Bildwechsel"><span class="val" id="edDelayVal" style="width:70px"></span></div>
 <div class="row" style="margin-top:14px"><button id="edSave" class="primary">Bild speichern</button><button id="edClose">Schließen</button><button id="edDelete" class="del">Bild löschen</button><span class="hint" id="edMsg" style="margin:0"></span></div>
 </div>
@@ -687,7 +687,7 @@ function renderDim(){
     box.append(el('div',{className:'row'+(paused?' paused':'')},
       el('span',{className:'grp'},el('input',{type:'time',value:time(d.from),ariaLabel:(i+1)+'. Zeitfenster von',onchange:e=>d.from=e.target.value}),'bis',
         el('input',{type:'time',value:time(d.to),ariaLabel:(i+1)+'. Zeitfenster bis',onchange:e=>d.to=e.target.value})),r,val,
-      el('button',{textContent:paused?'▶':'⏸',title:paused?'wieder aktivieren':'einmal aussetzen (heute bzw. das nächste Mal)',ariaLabel:paused?'wieder aktivieren':'einmal aussetzen',
+      el('button',{textContent:paused?'▶︎':'⏸︎',title:paused?'wieder aktivieren':'einmal aussetzen (heute bzw. das nächste Mal)',ariaLabel:paused?'wieder aktivieren':'einmal aussetzen',
         onclick:()=>{if(paused)delete d.skip;else d.skip=nextStart(d);save()}}),
       el('button',{className:'del',textContent:'✕',title:'Zeitfenster löschen',ariaLabel:'Zeitfenster löschen',onclick:()=>{S.dim.splice(i,1);renderDim()}}),
       paused?el('div',{className:'pnote',textContent:'Einmal ausgesetzt, danach gilt das Zeitfenster wieder.'}):''));
@@ -695,7 +695,7 @@ function renderDim(){
   $('addDim').disabled=S.dim.length>=MAX_DIM;
   const all=S.dim.length>0&&S.dim.every(isPaused);
   $('skipAll').hidden=!S.dim.length;
-  $('skipAll').textContent=all?'▶ Alle wieder aktivieren':'⏸ Alle einmal aussetzen';
+  $('skipAll').textContent=all?'▶︎ Alle wieder aktivieren':'⏸︎ Alle einmal aussetzen';
   $('skipAll').onclick=()=>{for(const d of S.dim)if(all)delete d.skip;else d.skip=nextStart(d);save()};
 }
 
@@ -1245,12 +1245,12 @@ function chips(opts,cur,pick){
 
 // ---- preview: the board draws the scene itself (/api/event/preview) ----
 // After a change it plays for PLAY_MS (frames as fast as the board answers,
-// at most every FRAME_MS), then stops to spare the board; ▶ plays again.
+// at most every FRAME_MS), then stops to spare the board; ▶︎ plays again.
 const PLAY_MS=20000,FRAME_MS=150;
 let visible=false,pvTimer=0,pvBusy=false,pvAgain=false,playFrom=0,playing=false,nextFrame=0;
 function preview(){clearTimeout(pvTimer);pvTimer=setTimeout(()=>{startPlay();drawPreview()},250)}
 function startPlay(){playFrom=performance.now();setPlaying(true)}
-function setPlaying(on){playing=on;$('play').textContent=on?'⏸ Anhalten':'▶ Abspielen'}
+function setPlaying(on){playing=on;$('play').textContent=on?'⏸︎ Anhalten':'▶︎ Abspielen'}
 $('play').onclick=()=>{if(playing)setPlaying(false);else{startPlay();drawPreview()}};
 async function drawPreview(){
   clearTimeout(nextFrame);  // one chain of frames only
@@ -1810,9 +1810,9 @@ $('edDelay').oninput=e=>{ED.delay=+e.target.value;$('edDelayVal').textContent=ED
 function startEdPlay(){
   let k=0;
   ED.play=setInterval(()=>{k=(k+1)%ED.frames.length;drawEditor(ED.frames[k])},ED.delay);
-  $('edPlay').textContent='⏸ Anhalten';
+  $('edPlay').textContent='⏸︎ Anhalten';
 }
-function stopPlay(){if(ED&&ED.play){clearInterval(ED.play);ED.play=0;$('edPlay').textContent='▶ Abspielen';drawEditor()}}
+function stopPlay(){if(ED&&ED.play){clearInterval(ED.play);ED.play=0;$('edPlay').textContent='▶︎ Abspielen';drawEditor()}}
 $('edPlay').onclick=()=>{if(ED.play)stopPlay();else startEdPlay()};
 
 $('edSave').onclick=async()=>{
