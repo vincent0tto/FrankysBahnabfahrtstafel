@@ -4,3 +4,9 @@ include/secrets.h
 .DS_Store
 tools/preview/build/
 tools/preview/*.png
+
+# Agent-Skill „impeccable“ (lokal installiert, nicht Teil des Projekts)
+.agents/
+.claude/skills/impeccable/
+.impeccable/
+skills-lock.json
