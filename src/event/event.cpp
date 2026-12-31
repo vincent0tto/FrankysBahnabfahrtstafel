@@ -12,6 +12,7 @@ static const char* const VPOS_NAMES[] = {"top", "middle", "bottom"};
 static const char* const HALIGN_NAMES[] = {"left", "center", "right"};
 static const char* const ANIM_NAMES[] = {"none", "scroll", "blink", "pulse", "type", "wave"};
 static const char* const TRANS_NAMES[] = {"cut", "slide", "wipe"};
+static const char* const FX_NAMES[] = {"none", "fireworks", "latte"};
 
 void eventDefaults(Event& e) {
   e = Event();
@@ -109,6 +110,7 @@ void sceneToJson(const Scene& sc, JsonObject out) {
   out["durS"] = sc.durS;
   colorToJson(sc.bg, out, "bg");
   if (sc.img >= 0) out["img"] = sc.img;
+  if (sc.fx != Effect::None) out["fx"] = FX_NAMES[(int)sc.fx];
   out["trans"] = TRANS_NAMES[(int)sc.trans];
   JsonArray lines = out["lines"].to<JsonArray>();
   for (int i = 0; i < sc.nLines; i++) {
@@ -141,6 +143,7 @@ bool sceneFromJson(JsonVariantConst in, Scene& sc) {
   sc.bg = colorFromJson(in["bg"], sc.bg);
   int img = in["img"] | -1;
   sc.img = (int8_t)(img >= 0 && img < MAX_IMAGES ? img : -1);
+  sc.fx = (Effect)nameIndex(in["fx"], FX_NAMES, 3, (uint8_t)sc.fx);
   sc.trans = (Transition)nameIndex(in["trans"], TRANS_NAMES, 3, (uint8_t)sc.trans);
   for (JsonVariantConst o : in["lines"].as<JsonArrayConst>()) {
     if (sc.nLines >= MAX_EVENT_LINES) break;

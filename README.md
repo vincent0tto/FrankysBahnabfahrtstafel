@@ -314,7 +314,11 @@ Ein- und Ausschalten überstehen Neustarts, auch den täglichen um 04:00.
 
 Auf der Seite **Event** (`/#event`, unter *Jetzt* über „Event bearbeiten“, die alte Adresse `/event` leitet dorthin) bearbeitet man bis zu 8 **Szenen**, die der Reihe nach in einer Schleife laufen. Jede
 hat eine Anzeigedauer, einen Hintergrund (Schwarz oder eine Farbe, darauf optional ein **Bild**,
-siehe unten), einen **Übergang** zur
+siehe unten), auf Wunsch den **Effekt** *Feuerwerk* (bunte Raketen) oder
+*Latte-Art-Feuerwerk* (die Raketen platzen zu Herz, Rosetta oder Tulpe in Milchschaum und Crema;
+beide über die ganze Tafel hinter den Texten,
+die dann einen schwarzen Rand bekommen; haben mehrere Szenen hintereinander Feuerwerk, läuft es
+durch und nur der Text wechselt), einen **Übergang** zur
 nächsten Szene (*Schnitt*, *Schieben* oder *Wischen*, je 0,6 s, `TRANSITION_MS`) und bis zu 4
 **Zeilen**:
 
@@ -325,6 +329,10 @@ nächsten Szene (*Schnitt*, *Schieben* oder *Wischen*, je 0,6 s, `TRANSITION_MS`
 - Animation: *Laufschrift* (von rechts durch), *Blinken*, *Pulsieren* (hell und dunkel),
   *Schreibmaschine* (Buchstabe für Buchstabe) oder *Welle*, mit einem Tempo von 1 bis 10, das auch
   für den Regenbogen gilt.
+
+**Silvester-Vorlage** ersetzt die Szenen durch fertige mit Latte-Art-Feuerwerk, in denen sich Texte („Danke für
+2026“, „Wir sehen uns nächstes Jahr!“, „Guten Rutsch!“) und reines Feuerwerk abwechseln. Alle Texte
+lassen sich danach ändern; auf der Tafel gilt das erst nach dem Speichern.
 
 Ein Text, der nicht auf die Tafel passt, läuft hin und her wie ein langes Ziel. Die Vorschau auf
 der Seite zeichnet die Tafel selbst (`/api/event/preview`), sie sieht also genau so aus wie auf
@@ -501,6 +509,7 @@ vorher einmal `sudo xcodebuild -license` aus.
 | `src/core/settings.cpp` | Einstellungen zur Laufzeit: Standardwerte, Zeitfenster, JSON (auf dem Host getestet) |
 | `src/core/settings_store.cpp` | Einstellungen im Flash (LittleFS), Übergabe an die Render-Schleife |
 | `src/web/web.cpp`, `src/web/index.html` | die Webseite (alle Tabs, auch der Event-Editor) und ihre JSON-API; `tools/web_assets.py` packt sie beim Build per gzip in die Firmware |
+| `src/event/fireworks.cpp` | Feuerwerk hinter den Texten einer Szene |
 | `src/event/event.cpp` | Event-Modus: Szenen und Zeilen, JSON (auf dem Host getestet) |
 | `src/event/event_store.cpp` | Event und Karaoke-Liste im Flash (LittleFS), Übergabe an die Render-Schleife, auch von Bahnrennen, Rausschmeißer und Letzter Runde |
 | `src/event/event_render.cpp` | zeichnet die Szenen, für das Panel und die Vorschau auf der Seite |

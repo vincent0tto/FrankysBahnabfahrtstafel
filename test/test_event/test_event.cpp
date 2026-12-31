@@ -63,6 +63,7 @@ void test_json_roundtrip() {
   e.karaoke = true;
   e.brightness = 42;
   e.nScenes = 2;
+  e.scenes[0].fx = Effect::Latte;
   Scene& sc = e.scenes[1];
   sc = Scene();
   strcpy(sc.name, "Happy Hour");
@@ -70,6 +71,7 @@ void test_json_roundtrip() {
   sc.bg = 0x1a0b2e;
   sc.trans = Transition::Wipe;
   sc.img = 3;
+  sc.fx = Effect::Fireworks;
   sc.nLines = 2;
   strcpy(sc.lines[0].text, "Cocktails für alle");
   sc.lines[0].color = 0xff3bd0;
@@ -105,6 +107,9 @@ void test_json_roundtrip() {
   TEST_ASSERT_EQUAL_HEX32(0x1a0b2e, u.bg);
   TEST_ASSERT_TRUE(u.trans == Transition::Wipe);
   TEST_ASSERT_EQUAL(3, u.img);
+  TEST_ASSERT_EQUAL_STRING("fireworks", doc["scenes"][1]["fx"]);
+  TEST_ASSERT_TRUE(u.fx == Effect::Fireworks);
+  TEST_ASSERT_TRUE(t.scenes[0].fx == Effect::Latte);
   TEST_ASSERT_EQUAL(-1, t.scenes[0].img);
   TEST_ASSERT_FALSE(doc["scenes"][0]["img"].is<int>());  // none: left out
   TEST_ASSERT_TRUE(t.scenes[0].trans == Transition::Cut);
@@ -130,7 +135,7 @@ void test_json_clamps_and_rejects() {
 
   JsonDocument doc;
   deserializeJson(doc, R"({"brightnessPct":500,"scenes":[
-    {"name":"A very long scene name that is cut","durS":1,"bg":"red","trans":"fade","img":16,
+    {"name":"A very long scene name that is cut","durS":1,"bg":"red","trans":"fade","img":16,"fx":"confetti",
      "lines":[{"text":"x","color":"#12345","size":"giant","v":"up","h":7,"anim":"spin","speed":0},
               {"speed":99},{},{},{"text":"fifth"}]},
     "not a scene",{"durS":9999}]})");
@@ -152,6 +157,9 @@ void test_json_clamps_and_rejects() {
   TEST_ASSERT_EQUAL(10, a.lines[1].speed);
   TEST_ASSERT_TRUE(a.trans == Transition::Cut);
   TEST_ASSERT_EQUAL(-1, a.img);
+  TEST_ASSERT_TRUE(a.fx == Effect::None);
+  sceneToJson(a, doc.to<JsonObject>());
+  TEST_ASSERT_TRUE(doc["fx"].isNull());  // none: left out
   TEST_ASSERT_EQUAL(600, t.scenes[1].durS);
   TEST_ASSERT_EQUAL(0, t.scenes[1].nLines);
 

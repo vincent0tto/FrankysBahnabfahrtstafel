@@ -527,7 +527,7 @@ footer button:disabled{background:var(--well);border-color:var(--line);color:var
 <h2>Szenen</h2>
 <div class="hint">Laufen der Reihe nach in einer Schleife. Auf eine Szene tippen, um sie zu bearbeiten; die Vorschau oben zeigt sie dann.</div>
 <div id="scenes"></div>
-<button class="add" id="addScene">+ Szene</button> <span class="hint" id="sceneCount"></span>
+<button class="add" id="addScene">+ Szene</button> <button class="add" id="nyScenes">Silvester-Vorlage</button> <span class="hint" id="sceneCount"></span>
 </section>
 
 <section>
@@ -1331,6 +1331,7 @@ function ledRGB(c){
 const SIZES=[['small','Klein'],['normal','Normal'],['large','Groß'],['huge','Riesig']];
 const ANIMS=[['none','Keine'],['scroll','Laufschrift'],['blink','Blinken'],['pulse','Pulsieren'],['type','Schreibmaschine'],['wave','Welle']];
 const TRANS=[['cut','Schnitt'],['slide','Schieben'],['wipe','Wischen']];
+const FXS=[['none','Keiner'],['fireworks','Feuerwerk'],['latte','Latte-Art-Feuerwerk']];
 const VPOS=[['top','Oben'],['middle','Mitte'],['bottom','Unten']];
 const HALIGN=[['left','Links'],['center','Mitte'],['right','Rechts']];
 let S=null,open=0,base='',srv='',staleRev='';
@@ -1447,6 +1448,7 @@ function sceneBody(sc,i){
     field('Hintergrund',swatches(BGS,sc.bg,(c,typing)=>{sc.bg=c;typing?preview():(renderScenes(),preview())})),
     el('div',{className:'hint',textContent:'Dunkle Töne wirken am besten, ein heller Hintergrund macht die Tafel sehr hell. Noch dunklere Farben als diese zeigt die Tafel nicht, sie bleiben schwarz.'}),
     field('Bild',imageSelect(sc)),
+    field('Effekt',seg(FXS,sc.fx||'none',v=>{sc.fx=v;renderScenes();preview()})),
     field('Übergang',seg(TRANS,sc.trans,v=>{sc.trans=v;renderScenes()}),
       el('span',{className:'hint',style:'margin:0',textContent:'zur nächsten Szene'})));
   sc.lines.forEach((l,j)=>b.append(lineBody(sc,l,j)));
@@ -1492,18 +1494,33 @@ function renderScenes(full=true){
 }
 function toggle(i){open=open===i?-1:i;renderScenes();if(open>=0)preview()}
 function chip(sc,i){
-  const l=sc.lines.find(l=>l.text)||{text:'(leer)',color:'#777'};
+  const l=sc.lines.find(l=>l.text)||{text:(sc.fx||'none')!=='none'?'Feuerwerk':'(leer)',color:'#777'};
   const color=l.color==='rainbow'?'#fff':l.color;
   const total=S.scenes.reduce((a,s)=>a+(+s.durS||0),0);
   return el('div',{className:'chip',onclick:()=>toggle(i)},
     el('span',{className:'led',style:`color:${color};background:${sc.bg==='#000000'?'':sc.bg}`,textContent:l.text}),
     el('span',{},el('b',{textContent:(i+1)+'. '+(sc.name||'Szene')}),
       el('small',{textContent:`${sc.durS} s · ${sc.lines.length} ${sc.lines.length===1?'Zeile':'Zeilen'}`+
-        (S.scenes.length>1&&sc.trans!=='cut'?' · '+TRANS.find(t=>t[0]===sc.trans)[1]:'')+(i===0&&S.scenes.length>1?` · Durchlauf ${total} s`:'')})));
+        ((sc.fx||'none')!=='none'?' · '+FXS.find(f=>f[0]===sc.fx)[1]:'')+(S.scenes.length>1&&sc.trans!=='cut'?' · '+TRANS.find(t=>t[0]===sc.trans)[1]:'')+(i===0&&S.scenes.length>1?` · Durchlauf ${total} s`:'')})));
 }
 $('addScene').onclick=()=>{
   S.scenes.push({name:'',durS:8,bg:'#000000',trans:'cut',lines:[newLine()]});
   open=S.scenes.length-1;renderScenes();preview();
+};
+// New Year's Eve: latte art fireworks throughout, a text and fireworks alone in turn
+$('nyScenes').onclick=()=>{
+  if(S.scenes.length&&!confirm('Die Silvester-Vorlage ersetzt alle Szenen hier. Auf der Tafel ändert sich erst beim Speichern etwas. Fortfahren?'))return;
+  const now=new Date(),year=now.getFullYear()-(now.getMonth()<6?1:0);  // in January still the old one
+  const sc=(name,durS,...lines)=>({name,durS,bg:'#000000',img:-1,fx:'latte',trans:'cut',
+    lines:lines.map(([text,color,size,v,anim='none'])=>({...newLine(),text,color,size,v,anim}))});
+  S.scenes=[
+    sc('Danke',8,['Danke für','#fff0d0','normal','top'],[String(year),'#ff9a30','huge','bottom']),
+    sc('Feuerwerk 1',6),
+    sc('Nächstes Jahr',8,['Wir sehen uns','#fff0d0','large','top'],['nächstes Jahr!','#ff9a30','large','bottom']),
+    sc('Feuerwerk 2',6),
+    sc('Guten Rutsch',8,['Guten Rutsch!','rainbow','large','middle','wave']),
+    sc('Feuerwerk 3',6)];
+  open=0;renderScenes();preview();
 };
 
 function setBright(v){S.brightnessPct=v;$('evBright').value=v;$('evBrightVal').textContent=v+' %'}
@@ -1965,7 +1982,7 @@ function renderMode(){
 
 // ---- load, save, keep in sync (as the settings) ----
 function collect(){
-  return {brightnessPct:S.brightnessPct,scenes:S.scenes.map(sc=>({name:sc.name,durS:Math.min(600,Math.max(2,+sc.durS||8)),bg:sc.bg,img:sc.img??-1,trans:sc.trans,
+  return {brightnessPct:S.brightnessPct,scenes:S.scenes.map(sc=>({name:sc.name,durS:Math.min(600,Math.max(2,+sc.durS||8)),bg:sc.bg,img:sc.img??-1,fx:sc.fx||'none',trans:sc.trans,
     lines:sc.lines.map(l=>({text:l.text,color:l.color,size:l.size,v:l.v,h:l.h,anim:l.anim,speed:l.speed}))}))};
 }
 const dirty=()=>!!S&&JSON.stringify(collect())!==base;

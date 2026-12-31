@@ -210,7 +210,8 @@ static void handleEventPreview() {
   U8G2_FOR_ADAFRUIT_GFX* u8;
   GFXcanvas16* canvas = previewCanvas(u8);
   if (!canvas) return;
-  renderScene(*canvas, *u8, sc, strtoul(server.arg("ms").c_str(), nullptr, 10));
+  uint32_t ms = strtoul(server.arg("ms").c_str(), nullptr, 10);
+  renderScene(*canvas, *u8, sc, ms, ms);
   sendPreview(*canvas);
 }
 

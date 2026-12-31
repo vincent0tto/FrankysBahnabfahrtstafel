@@ -289,6 +289,26 @@ int main(int argc, char** argv) {
   eventDefaults(ev);
   ev.scenes[0] = pic;
   event.push_back(renderEventFrame(ev, 0));
+  // fireworks: behind a text, on their own, and running on into the next scene
+  // (as the web page's "Silvester" template)
+  Scene fw[3];
+  const char* fwTexts[3][2] = {{"Danke für", "2026"}, {}, {"Wir sehen uns", "nächstes Jahr!"}};
+  for (int i = 0; i < 3; i++) {
+    fw[i].fx = Effect::Latte;
+    for (const char* text : fwTexts[i]) {
+      if (!text) continue;
+      EventLine& l = fw[i].lines[fw[i].nLines++];
+      strcpy(l.text, text);
+      l.v = fw[i].nLines == 1 ? VPos::Top : VPos::Bottom;
+      l.size = i == 0 && fw[i].nLines == 2 ? TextSize::Huge : i == 0 ? TextSize::Normal : TextSize::Large;
+      l.color = fw[i].nLines == 1 ? 0xFFF0D0 : 0xFF9A30;
+    }
+    ev.scenes[i] = fw[i];
+  }
+  ev.nScenes = 3;
+  for (uint32_t ms : {0u, 1500u, 9000u, 10600u, 17000u, 18500u}) event.push_back(renderEventFrame(ev, ms));
+  for (int i = 0; i < 2; i++) ev.scenes[i].fx = Effect::Fireworks;
+  for (uint32_t ms : {1500u, 9000u}) event.push_back(renderEventFrame(ev, ms));
   writePpm(argc > 3 ? argv[3] : "preview_event.ppm", event);
 
   // tram race with a derailment: countdown, start, mid-race (one gliding),

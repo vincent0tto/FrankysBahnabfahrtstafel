@@ -12,8 +12,9 @@
 // the scene and scrolls texts too long for the board.
 void renderEvent(Adafruit_GFX& g, U8G2_FOR_ADAFRUIT_GFX& u8, const Event& e, uint32_t ms);
 
-// One scene, `ms` after it came up.
-void renderScene(Adafruit_GFX& g, U8G2_FOR_ADAFRUIT_GFX& u8, const Scene& sc, uint32_t ms);
+// One scene, `ms` after it came up; its effect is `fxMs` in, which runs on
+// over the scenes of an event, so the fireworks don't start again with each text.
+void renderScene(Adafruit_GFX& g, U8G2_FOR_ADAFRUIT_GFX& u8, const Scene& sc, uint32_t ms, uint32_t fxMs);
 
 // Draws pixel image `id` as it is `ms` after its scene came up (on the board:
 // src/event/image_store.cpp). Without one, scenes leave their images out.

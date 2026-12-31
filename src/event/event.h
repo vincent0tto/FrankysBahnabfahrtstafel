@@ -18,6 +18,9 @@ enum class HAlign : uint8_t { Left, Center, Right };
 enum class Anim : uint8_t { None, Scroll, Blink, Pulse, Type, Wave };
 // how a scene hands over to the next one
 enum class Transition : uint8_t { Cut, Slide, Wipe };
+// moving background of a scene, over its image and under its texts
+// Latte: fireworks that burst into latte art
+enum class Effect : uint8_t { None, Fireworks, Latte };
 
 #define EVENT_SPEED_DEFAULT 5  // Speed 1..10
 #define TRANSITION_MS     600
@@ -38,6 +41,7 @@ struct Scene {
   uint16_t durS = 8;  // how long it stays before the next one
   uint32_t bg = 0;    // 0xRRGGBB, 0 = black
   int8_t img = -1;    // pixel image over the background, -1 = none
+  Effect fx = Effect::None;
   Transition trans = Transition::Cut;  // to the next scene
   EventLine lines[MAX_EVENT_LINES];
   uint8_t nLines = 0;

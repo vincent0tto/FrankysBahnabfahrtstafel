@@ -4,6 +4,7 @@
 
 #include "config.h"
 #include "core/ping_pong.h"
+#include "event/fireworks.h"
 
 static const int W = PANEL_RES_X * PANEL_CHAIN;
 static const int H = PANEL_RES_Y;
@@ -40,9 +41,16 @@ static int charCount(const char* s) {
   return n;
 }
 
+// How far character `i` is off its line (Anim::Wave).
+static int waveOffset(const EventLine& l, int i, uint32_t ms) {
+  if (l.anim != Anim::Wave) return 0;
+  return (int)lroundf(WAVE_PX[(int)l.size] * sinf(2 * (float)M_PI * ms * l.speed / 6000 - i * 0.6f));
+}
+
 // Draws one line `ms` after its scene came up: placed by size, position and
 // alignment, then character by character for the colour and animation.
-static void drawLine(U8G2_FOR_ADAFRUIT_GFX& u8, const EventLine& l, uint32_t ms) {
+// `outline`: with a black edge, readable over a busy background.
+static void drawLine(U8G2_FOR_ADAFRUIT_GFX& u8, const EventLine& l, uint32_t ms, bool outline) {
   if (!l.text[0]) return;
   const int sp = l.speed;  // 1..10, 5 = normal
   if (l.anim == Anim::Blink && ms % (5000 / sp) >= 2500 / sp) return;
@@ -77,15 +85,25 @@ static void drawLine(U8G2_FOR_ADAFRUIT_GFX& u8, const EventLine& l, uint32_t ms)
   if (l.anim == Anim::Pulse) level = 77 + (int)(179 * (0.5f + 0.5f * cosf(2 * (float)M_PI * ms * sp / 8000)));
   uint32_t color = dimColor(l.color, level);
 
+  if (outline) {  // all of it first, or an edge would cut into the letter before
+    static const int8_t EDGE[8][2] = {{-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}};
+    u8.setForegroundColor(0);
+    int ox = x;
+    const char* p = l.text;
+    for (int i = 0; *p && i < shown && ox < W + 50; i++) {
+      uint16_t c = nextChar(p);
+      int dy = waveOffset(l, i, ms), adv = 0;
+      for (auto& d : EDGE) adv = u8.drawGlyph(ox + d[0], base + dy + d[1], c);
+      ox += adv;
+    }
+  }
+
   const char* p = l.text;
   for (int i = 0; *p && i < shown; i++) {
     uint16_t c = nextChar(p);
     if (l.rainbow) color = dimColor(hueColor(i * 24 + (int)((uint64_t)ms * 36 * sp / 1000)), level);
-    int dy = 0;
-    if (l.anim == Anim::Wave)
-      dy = (int)lroundf(WAVE_PX[(int)l.size] * sinf(2 * (float)M_PI * ms * sp / 6000 - i * 0.6f));
     u8.setForegroundColor(rgb565(color));
-    x += u8.drawGlyph(x, base + dy, c);
+    x += u8.drawGlyph(x, base + waveOffset(l, i, ms), c);
     if (x >= W + 50) break;  // the rest is off the board
   }
 }
@@ -103,10 +121,12 @@ void drawPixels(Adafruit_GFX& g, const uint16_t* px) {
     }
 }
 
-void renderScene(Adafruit_GFX& g, U8G2_FOR_ADAFRUIT_GFX& u8, const Scene& sc, uint32_t ms) {
+void renderScene(Adafruit_GFX& g, U8G2_FOR_ADAFRUIT_GFX& u8, const Scene& sc, uint32_t ms, uint32_t fxMs) {
   if (sc.bg) g.fillScreen(rgb565(sc.bg));
   if (sc.img >= 0 && imageDrawer) imageDrawer(g, sc.img, ms);
-  for (int i = 0; i < sc.nLines; i++) drawLine(u8, sc.lines[i], ms);
+  bool fireworks = sc.fx != Effect::None;
+  if (fireworks) drawFireworks(g, fxMs, sc.fx == Effect::Latte);
+  for (int i = 0; i < sc.nLines; i++) drawLine(u8, sc.lines[i], ms, fireworks);
 }
 
 // Draws onto `out` shifted by `dx` and only within the columns [x0, x1):
@@ -132,11 +152,11 @@ struct Window : Adafruit_GFX {
   }
 };
 
-static void renderSceneIn(Adafruit_GFX& g, U8G2_FOR_ADAFRUIT_GFX& u8, const Scene& sc, uint32_t ms, int dx,
-                          int x0, int x1) {
+static void renderSceneIn(Adafruit_GFX& g, U8G2_FOR_ADAFRUIT_GFX& u8, const Scene& sc, uint32_t ms,
+                          uint32_t fxMs, int dx, int x0, int x1) {
   Window win(g, dx, x0, x1);
   u8.begin(win);
-  renderScene(win, u8, sc, ms);
+  renderScene(win, u8, sc, ms, fxMs);
   u8.begin(g);
 }
 
@@ -150,16 +170,16 @@ void renderEvent(Adafruit_GFX& g, U8G2_FOR_ADAFRUIT_GFX& u8, const Event& e, uin
   // the first TRANSITION_MS of a scene hand over from the previous one (not
   // at the very start, nor with a single scene)
   if (e.nScenes < 2 || ms < TRANSITION_MS || sceneMs >= TRANSITION_MS || ps.trans == Transition::Cut) {
-    renderScene(g, u8, sc, sceneMs);
+    renderScene(g, u8, sc, sceneMs, ms);
     return;
   }
   int edge = (int)(sceneMs * W / TRANSITION_MS);  // 0 .. W
   uint32_t prevMs = ps.durS * 1000UL + sceneMs;  // the previous scene goes on moving meanwhile
   if (ps.trans == Transition::Slide) {
-    renderSceneIn(g, u8, ps, prevMs, -edge, 0, W);
-    renderSceneIn(g, u8, sc, sceneMs, W - edge, 0, W);
+    renderSceneIn(g, u8, ps, prevMs, ms, -edge, 0, W);
+    renderSceneIn(g, u8, sc, sceneMs, ms, W - edge, 0, W);
   } else {  // Wipe: the new scene uncovers from the left
-    renderSceneIn(g, u8, ps, prevMs, 0, edge, W);
-    renderSceneIn(g, u8, sc, sceneMs, 0, 0, edge);
+    renderSceneIn(g, u8, ps, prevMs, ms, 0, edge, W);
+    renderSceneIn(g, u8, sc, sceneMs, ms, 0, 0, edge);
   }
 }
